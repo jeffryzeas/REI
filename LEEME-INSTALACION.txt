@@ -1,0 +1,39 @@
+====================================================
+  REI - LOGIN AZUL Y BLANCO (sin registro)
+  Instrucciones de instalacion
+====================================================
+
+1) DESCOMPRIMIR
+   Descomprime este ZIP DENTRO de la carpeta de tu proyecto REI.
+   Las carpetas coinciden con las de Laravel, asi que los archivos
+   caen solos en su lugar:
+
+     routes/web.php
+     app/Http/Controllers/AuthController.php
+     app/Console/Commands/CreateUser.php
+     resources/views/auth/login.blade.php
+     resources/views/dashboard.blade.php
+
+   (Si te pregunta si reemplazar routes/web.php, dile que SI.)
+
+2) MIGRAR LA BASE DE DATOS (crea tablas users, sessions, etc.)
+     php artisan migrate
+
+3) CREAR TU PRIMER USUARIO POR TERMINAL
+     php artisan rei:user
+   Te pedira Nombre, Correo y Contrasena.
+
+4) LEVANTAR EL SERVIDOR
+     php artisan serve
+
+5) ABRIR EN EL NAVEGADOR
+     http://127.0.0.1:8000
+   Te redirige al login azul. Ingresa con el correo y contrasena
+   que creaste y caes en el dashboard.
+
+----------------------------------------------------
+NOTAS
+- No necesitas npm run dev: el CSS va embebido en la vista.
+- Para crear mas usuarios, repite:  php artisan rei:user
+- El registro publico esta desactivado a proposito.
+====================================================

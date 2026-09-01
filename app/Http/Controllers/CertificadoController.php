@@ -1,0 +1,85 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Certificado;
+use App\Models\OrdenTrabajo;
+use Illuminate\Http\Request;
+
+class CertificadoController extends Controller
+{
+    public function index(Request $request)
+    {
+        $certificados = Certificado::with('ordenTrabajo')
+            ->when($request->q, function ($qy) use ($request) {
+                $t = '%' . $request->q . '%';
+                $qy->where(fn ($w) => $w->where('consecutivo', 'like', $t)->orWhere('codigo', 'like', $t)->orWhere('cliente', 'like', $t)->orWhere('lote', 'like', $t));
+            })
+            ->orderByDesc('id')->paginate(15)->withQueryString();
+        return view('certificados.index', compact('certificados'));
+    }
+
+    public function create()
+    {
+        $certificado = new Certificado([
+            'fecha_entrega' => now(),
+            'tipo_envase'   => 'Tambor metálico',
+            'capacidad'     => '200 L',
+            'declaracion'   => 'Se certifica que el lote fue reacondicionado conforme a los procedimientos internos y cumple los requisitos de calidad.',
+        ]);
+        $ordenes = OrdenTrabajo::orderByDesc('id')->get();
+        return view('certificados.create', compact('certificado', 'ordenes'));
+    }
+
+    public function store(Request $request)
+    {
+        $data = $this->validar($request);
+        $data['consecutivo'] = Certificado::siguienteConsecutivo(); // automatico
+        Certificado::create($data);
+
+        return redirect()->route('certificados.index')->with('ok', 'Certificado emitido.');
+    }
+
+    public function show(Certificado $certificado)
+    {
+        $certificado->load('ordenTrabajo');
+        return view('certificados.show', compact('certificado'));
+    }
+
+    public function edit(Certificado $certificado)
+    {
+        $ordenes = OrdenTrabajo::orderByDesc('id')->get();
+        return view('certificados.edit', compact('certificado', 'ordenes'));
+    }
+
+    public function update(Request $request, Certificado $certificado)
+    {
+        $certificado->update($this->validar($request));
+        return redirect()->route('certificados.index')->with('ok', 'Certificado actualizado.');
+    }
+
+    public function destroy(Certificado $certificado)
+    {
+        abort_unless(auth()->user()->esAdmin(), 403, 'Solo el administrador puede eliminar.');
+        $certificado->delete();
+        return redirect()->route('certificados.index')->with('ok', 'Certificado eliminado.');
+    }
+
+    private function validar(Request $request): array
+    {
+        return $request->validate([
+            'orden_trabajo_id' => 'nullable|exists:ordenes_trabajo,id',
+            'cliente'          => 'nullable|string',
+            'lote'             => 'nullable|string',
+            'fecha_entrega'    => 'nullable|date',
+            'tipo_envase'      => 'nullable|string',
+            'capacidad'        => 'nullable|string',
+            'cantidad'         => 'nullable|integer',
+            'declaracion'      => 'nullable|string',
+            'inspector'        => 'nullable|string',
+            'gerente'          => 'nullable|string',
+            'recibido_cliente' => 'nullable|string',
+            'estado'           => 'required|in:pendiente,emitido',
+        ]);
+    }
+}

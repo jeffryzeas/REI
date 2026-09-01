@@ -1,0 +1,65 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
+
+class User extends Authenticatable
+{
+    use HasFactory, Notifiable;
+
+    protected $fillable = [
+        'name',
+        'username',
+        'email',
+        'password',
+        'role',
+        'permisos',
+        'activo',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password'          => 'hashed',
+            'permisos'          => 'array',
+            'activo'            => 'boolean',
+        ];
+    }
+
+    /** Módulos que un admin puede otorgar a un usuario. */
+    public const MODULOS = [
+        'boletas'      => 'Boletas de Requisición',
+        'ordenes'      => 'Órdenes de Trabajo',
+        'despachos'    => 'Registros de Despacho',
+        'certificados' => 'Certificados',
+        'etiquetas'    => 'Etiquetas',
+        'clientes'     => 'Clientes',
+        'proveedores'  => 'Proveedores',
+        'personal'     => 'Personal',
+        'transporte'   => 'Transporte',
+        'auditoria'    => 'Auditoría / Bitácora',
+    ];
+
+    public function esAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    /** ¿Tiene permiso para este módulo? El admin puede todo. */
+    public function puede(string $modulo): bool
+    {
+        if ($this->esAdmin()) {
+            return true;
+        }
+        return in_array($modulo, $this->permisos ?? [], true);
+    }
+}

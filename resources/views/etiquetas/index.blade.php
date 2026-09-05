@@ -23,7 +23,7 @@
                                 <a href="{{ route('etiquetas.show', $e) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-azul-800 hover:text-oro-700"><i data-lucide="eye" class="size-3.5"></i> Ver</a>
                                 <a href="{{ route('etiquetas.edit', $e) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-azul-800"><i data-lucide="pencil" class="size-3.5"></i> Editar</a>
                                 <a href="{{ route('pdf.etiqueta', $e) }}" target="_blank" class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-azul-800"><i data-lucide="printer" class="size-3.5"></i> PDF</a>
-                                @if(auth()->user()->esAdmin())<form action="{{ route('etiquetas.destroy', $e) }}" method="POST" onsubmit="return confirm('¿Eliminar?')">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
+                                @if(auth()->user()->esAdmin())<form action="{{ route('etiquetas.destroy', $e) }}" method="POST" data-confirm="¿Eliminar?">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
                             </div>
                         </td>
                     </tr>

@@ -20,7 +20,7 @@
                         <td class="py-2.5"><div class="flex items-center gap-3">
                             <a href="{{ route('usuarios.edit', $u) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-azul-800 hover:text-oro-700"><i data-lucide="pencil" class="size-3.5"></i> Editar</a>
                             @if ($u->id !== auth()->id())
-                            @if(auth()->user()->esAdmin())<form action="{{ route('usuarios.destroy', $u) }}" method="POST" onsubmit="return confirm('¿Eliminar usuario?')">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
+                            @if(auth()->user()->esAdmin())<form action="{{ route('usuarios.destroy', $u) }}" method="POST" data-confirm="¿Eliminar usuario?">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
                             @endif
                         </div></td>
                     </tr>

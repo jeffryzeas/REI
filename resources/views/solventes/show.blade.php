@@ -72,7 +72,7 @@
                             <td class="py-2 pr-3">{{ $c->persona ?? '—' }}</td>
                             <td class="py-2 pr-3 text-center font-semibold">{{ rtrim(rtrim(number_format($c->galones,2),'0'),'.') }}</td>
                             @if($solvente->proposito === 'lavar')<td class="py-2 pr-3 text-center">{{ $c->estanones_lavados ?? '—' }}</td>@endif
-                            <td class="py-2 text-right">@if(auth()->user()->esAdmin())<form action="{{ route('solventes.consumo.borrar', [$solvente, $c]) }}" method="POST" onsubmit="return confirm('¿Eliminar retiro?')">@csrf @method('DELETE')<button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif</td>
+                            <td class="py-2 text-right">@if(auth()->user()->esAdmin())<form action="{{ route('solventes.consumo.borrar', [$solvente, $c]) }}" method="POST" data-confirm="¿Eliminar retiro?">@csrf @method('DELETE')<button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif</td>
                         </tr>
                     @empty
                         <tr><td colspan="5" class="py-6 text-center text-gray-400">Aún no hay retiros.</td></tr>

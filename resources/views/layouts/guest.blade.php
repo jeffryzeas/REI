@@ -37,7 +37,7 @@
             {{ $slot }}
         </div>
 
-        <p class="mt-6 text-white/40 text-xs">&copy; {{ date('Y') }} Reciclaje Envases Industriales</p>
+        <p class="mt-6 text-white/40 text-xs">&copy; {{ date('Y') }} Jeffry Zeas</p>
     </div>
 </body>
 </html>

@@ -3,7 +3,7 @@
         <div class="flex items-center justify-between flex-wrap gap-3">
             <div class="flex items-center gap-2"><i data-lucide="bug" class="size-5 text-azul-800"></i><h2 class="text-xl font-bold text-azul-950">Registro de errores</h2></div>
             @if(!empty($errores))
-            <form action="{{ route('logs.limpiar') }}" method="POST" onsubmit="return confirm('¿Limpiar todo el registro de errores?')">@csrf<button class="inline-flex items-center gap-2 border border-gray-300 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="trash-2" class="size-4"></i> Limpiar todo</button></form>
+            <form action="{{ route('logs.limpiar') }}" method="POST" data-confirm="¿Limpiar todo el registro de errores?">@csrf<button class="inline-flex items-center gap-2 border border-gray-300 hover:bg-red-50 hover:text-red-600 hover:border-red-200 text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="trash-2" class="size-4"></i> Limpiar todo</button></form>
             @endif
         </div>
         <p class="text-gray-500 text-sm mt-1">Los errores más recientes del sistema. Tocá "Copiar" en cualquiera y pegámelo si algo falla.</p>

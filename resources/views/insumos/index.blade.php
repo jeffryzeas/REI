@@ -22,7 +22,7 @@
                         <td class="py-2.5 pr-3 text-center font-bold {{ $i->porAgotarse() ? 'text-red-600' : 'text-emerald-700' }}">{{ rtrim(rtrim(number_format($i->stock(),2),'0'),'.') }} {{ $i->unidad }} @if($i->porAgotarse())<i data-lucide="alert-triangle" class="size-3.5 inline text-red-600"></i>@endif</td>
                         <td class="py-2.5"><div class="flex items-center gap-3">
                             <a href="{{ route('insumos.show', $i) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-azul-800 hover:text-oro-700"><i data-lucide="eye" class="size-3.5"></i> Ver</a>
-                            @if(auth()->user()->esAdmin())<form action="{{ route('insumos.destroy', $i) }}" method="POST" onsubmit="return confirm('¿Eliminar insumo?')">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
+                            @if(auth()->user()->esAdmin())<form action="{{ route('insumos.destroy', $i) }}" method="POST" data-confirm="¿Eliminar insumo?">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
                         </div></td>
                     </tr>
                 @empty

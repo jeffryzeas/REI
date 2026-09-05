@@ -87,7 +87,7 @@
         }
         // Al enviar un formulario o navegar por un enlace interno, arranca la barra.
         document.addEventListener('submit', function(e){
-            if (e.target && e.target.method && e.target.method.toLowerCase() !== 'get') start();
+            if (e.target && e.target.method && e.target.method.toLowerCase() !== 'get' && !e.target.getAttribute('data-confirm')) start();
         }, true);
         document.addEventListener('click', function(e){
             var a = e.target.closest ? e.target.closest('a') : null;
@@ -115,6 +115,7 @@
         ['label'=>'Desechos',           'icon'=>'trash-2',          'url'=>route('desechos.index'),     'active'=>request()->routeIs('desechos.*'),   'perm'=>'desechos'],
         ['label'=>'Lavado pichingas',   'icon'=>'washing-machine',  'url'=>route('pichingas.index'),    'active'=>request()->routeIs('pichingas.*'),  'perm'=>'pichingas'],
         ['label'=>'Mensajes / SMS',     'icon'=>'send',             'url'=>route('mensajes.index'),     'active'=>request()->routeIs('mensajes.*'),   'perm'=>'mensajes'],
+        ['label'=>'Reportes',           'icon'=>'bar-chart-3',      'url'=>route('reportes.index'),     'active'=>request()->routeIs('reportes.*'),   'perm'=>'reportes'],
         ['label'=>'Resumen del día',    'icon'=>'clipboard-list',   'url'=>route('resumen.dia'),        'active'=>request()->routeIs('resumen.*'),    'perm'=>'resumen'],
         ['label'=>'Calculadora',        'icon'=>'calculator',       'url'=>route('calculadora'),        'active'=>request()->routeIs('calculadora'),  'perm'=>'calculadora'],
         ['label'=>'Auditoría',          'icon'=>'history',          'url'=>route('auditoria.index'),    'active'=>request()->routeIs('auditoria.*'),  'perm'=>'auditoria'],
@@ -251,6 +252,27 @@
         reiIconoModo();
     }
     reiIconoModo();
+
+    // ===== Confirmaciones bonitas (SweetAlert) en vez del confirm() del navegador =====
+    document.addEventListener('submit', function(e){
+        var form = e.target;
+        if (!form || !form.getAttribute) return;
+        var msg = form.getAttribute('data-confirm');
+        if (!msg) return;
+        e.preventDefault();
+        e.stopPropagation();
+        Swal.fire({
+            title: '¿Confirmar?',
+            text: msg,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Sí, continuar',
+            cancelButtonText: 'Cancelar',
+            confirmButtonColor: '#0B3C74',
+            cancelButtonColor: '#9ca3af',
+            reverseButtons: true
+        }).then(function(r){ if (r.isConfirmed) { form.submit(); } });
+    }, true);
 
     // ===== Marca en verde los campos que tienen datos =====
     function reiMarcarLlenos(scope){

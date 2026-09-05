@@ -21,7 +21,7 @@
             <div class="flex flex-wrap gap-2 mb-4">
                 @forelse ($tipos as $t)
                     <span class="inline-flex items-center gap-2 bg-azul-50 text-azul-800 text-xs font-semibold px-3 py-1.5 rounded-full">{{ $t->nombre }}
-                        @if(auth()->user()->esAdmin())<form action="{{ route('pichingas.tipo.borrar', $t) }}" method="POST" onsubmit="return confirm('¿Eliminar tipo?')" class="inline">@csrf @method('DELETE')<button class="text-red-400 hover:text-red-600"><i data-lucide="x" class="size-3"></i></button></form>@endif
+                        @if(auth()->user()->esAdmin())<form action="{{ route('pichingas.tipo.borrar', $t) }}" method="POST" data-confirm="¿Eliminar tipo?" class="inline">@csrf @method('DELETE')<button class="text-red-400 hover:text-red-600"><i data-lucide="x" class="size-3"></i></button></form>@endif
                     </span>
                 @empty
                     <span class="text-sm text-gray-400">No hay tipos aún. Agregá el primero →</span>
@@ -83,7 +83,7 @@
                                 <td class="py-2 pr-3">{{ $m->tipo }}</td>
                                 <td class="py-2 pr-3 text-center font-semibold">{{ $m->cantidad }}</td>
                                 <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $m->movimiento === 'lavada' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ ucfirst($m->movimiento) }}</span></td>
-                                <td class="py-2 text-right">@if(auth()->user()->esAdmin())<form action="{{ route('pichingas.destroy', $m) }}" method="POST" onsubmit="return confirm('¿Eliminar?')">@csrf @method('DELETE')<button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif</td>
+                                <td class="py-2 text-right">@if(auth()->user()->esAdmin())<form action="{{ route('pichingas.destroy', $m) }}" method="POST" data-confirm="¿Eliminar?">@csrf @method('DELETE')<button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif</td>
                             </tr>
                         @empty
                             <tr><td colspan="4" class="py-6 text-center text-gray-400">Sin movimientos hoy.</td></tr>

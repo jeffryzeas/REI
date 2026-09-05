@@ -94,6 +94,27 @@
         </div>
     </div>
 
+    {{-- Inventarios (módulos nuevos) --}}
+    <h3 class="text-sm font-bold uppercase text-azul-800 mb-3">Inventarios</h3>
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
+        @php $inv = [
+            ['Solventes activos', $invSolventes ?? 0, 'solventes.index', 'fuel', 'azul-800'],
+            ['Pinturas activas', $invPinturas ?? 0, 'pinturas.index', 'paint-bucket', 'oro-500'],
+            ['Insumos', $invInsumos ?? 0, 'insumos.index', 'package-2', 'emerald-600'],
+            ['Desechos (mes)', $invDesechos ?? 0, 'desechos.index', 'trash-2', 'amber-600'],
+            ['Pichingas lavadas hoy', $invPichingas ?? 0, 'pichingas.index', 'washing-machine', 'azul-600'],
+        ]; @endphp
+        @foreach ($inv as $c)
+            <a href="{{ route($c[2]) }}" class="bg-white rounded-xl shadow p-4 hover:shadow-md transition flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <i data-lucide="{{ $c[3] }}" class="size-5 text-{{ $c[4] }}"></i>
+                    <span class="text-2xl font-bold text-azul-950">{{ $c[1] }}</span>
+                </div>
+                <div class="text-xs text-gray-500">{{ $c[0] }}</div>
+            </a>
+        @endforeach
+    </div>
+
     @if(isset($alertas) && $alertas->count())
     <div class="bg-white rounded-xl shadow p-6 mb-6 border-l-4 border-red-400">
         <h3 class="flex items-center gap-2 text-sm font-bold uppercase text-red-600 mb-3"><i data-lucide="alert-triangle" class="size-4"></i> Alertas de inventario ({{ $alertas->count() }})</h3>

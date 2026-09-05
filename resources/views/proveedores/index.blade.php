@@ -28,7 +28,7 @@
                         <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $p->activo ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500' }}">{{ $p->activo ? 'Activo' : 'Inactivo' }}</span></td>
                         <td class="py-2.5"><div class="flex items-center gap-3">
                             <a href="{{ route('proveedores.edit', $p) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-azul-800 hover:text-oro-700"><i data-lucide="pencil" class="size-3.5"></i> Editar</a>
-                            @if(auth()->user()->esAdmin())<form action="{{ route('proveedores.destroy', $p) }}" method="POST" onsubmit="return confirm('¿Eliminar?')">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
+                            @if(auth()->user()->esAdmin())<form action="{{ route('proveedores.destroy', $p) }}" method="POST" data-confirm="¿Eliminar?">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
                         </div></td>
                     </tr>
                 @empty

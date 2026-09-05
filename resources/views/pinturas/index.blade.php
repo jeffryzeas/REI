@@ -24,7 +24,7 @@
                         <td class="py-2.5 pr-3 text-center">{{ $p->estanonesPintados() }}</td>
                         <td class="py-2.5"><div class="flex items-center gap-3">
                             <a href="{{ route('pinturas.show', $p) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-azul-800 hover:text-oro-700"><i data-lucide="eye" class="size-3.5"></i> Ver</a>
-                            @if(auth()->user()->esAdmin())<form action="{{ route('pinturas.destroy', $p) }}" method="POST" onsubmit="return confirm('¿Eliminar esta pintura y sus gastos?')">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
+                            @if(auth()->user()->esAdmin())<form action="{{ route('pinturas.destroy', $p) }}" method="POST" data-confirm="¿Eliminar esta pintura y sus gastos?">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
                         </div></td>
                     </tr>
                 @empty

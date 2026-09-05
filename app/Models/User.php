@@ -52,6 +52,7 @@ class User extends Authenticatable
         'desechos'     => 'Desechos de envases',
         'pichingas'    => 'Lavado de pichingas',
         'mensajes'     => 'Mensajes / SMS',
+        'reportes'     => 'Reportes',
         'resumen'      => 'Resumen del día (SMS)',
         'calculadora'  => 'Calculadora',
         'auditoria'    => 'Auditoría / Bitácora',

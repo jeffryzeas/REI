@@ -26,7 +26,7 @@
                         <td class="py-2.5 pr-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $s->estado === 'finalizado' ? 'bg-gray-100 text-gray-600' : 'bg-emerald-50 text-emerald-700' }}">{{ ucfirst($s->estado) }}</span></td>
                         <td class="py-2.5"><div class="flex items-center gap-3">
                             <a href="{{ route('solventes.show', $s) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-azul-800 hover:text-oro-700"><i data-lucide="eye" class="size-3.5"></i> Ver</a>
-                            @if(auth()->user()->esAdmin())<form action="{{ route('solventes.destroy', $s) }}" method="POST" onsubmit="return confirm('¿Eliminar este solvente y todos sus retiros?')">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
+                            @if(auth()->user()->esAdmin())<form action="{{ route('solventes.destroy', $s) }}" method="POST" data-confirm="¿Eliminar este solvente y todos sus retiros?">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
                         </div></td>
                     </tr>
                 @empty

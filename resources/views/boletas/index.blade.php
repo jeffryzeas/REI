@@ -40,7 +40,7 @@
                             <div class="flex items-center gap-3">
                                 <a href="{{ route('boletas.show', $b) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-azul-800 hover:text-oro-700"><i data-lucide="eye" class="size-3.5"></i> Ver</a>
                                 <a href="{{ route('boletas.edit', $b) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-azul-800"><i data-lucide="pencil" class="size-3.5"></i> Editar</a>
-                                @if(auth()->user()->esAdmin())<form action="{{ route('boletas.destroy', $b) }}" method="POST" onsubmit="return confirm('¿Eliminar?')">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
+                                @if(auth()->user()->esAdmin())<form action="{{ route('boletas.destroy', $b) }}" method="POST" data-confirm="¿Eliminar?">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
                             </div>
                         </td>
                     </tr>

@@ -46,7 +46,7 @@
                             <td class="py-2 pr-3"><span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $m->tipo === 'entrada' ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700' }}">{{ ucfirst($m->tipo) }}</span></td>
                             <td class="py-2 pr-3 text-center font-semibold">{{ rtrim(rtrim(number_format($m->cantidad,2),'0'),'.') }}</td>
                             <td class="py-2 pr-3">{{ $m->responsable ?? '—' }}</td>
-                            <td class="py-2 text-right">@if(auth()->user()->esAdmin())<form action="{{ route('insumos.movimiento.borrar', [$insumo, $m]) }}" method="POST" onsubmit="return confirm('¿Eliminar movimiento?')">@csrf @method('DELETE')<button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif</td>
+                            <td class="py-2 text-right">@if(auth()->user()->esAdmin())<form action="{{ route('insumos.movimiento.borrar', [$insumo, $m]) }}" method="POST" data-confirm="¿Eliminar movimiento?">@csrf @method('DELETE')<button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif</td>
                         </tr>
                     @empty
                         <tr><td colspan="5" class="py-6 text-center text-gray-400">Sin movimientos.</td></tr>

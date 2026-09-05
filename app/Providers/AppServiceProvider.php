@@ -23,6 +23,14 @@ class AppServiceProvider extends ServiceProvider
         \Illuminate\Support\Carbon::setLocale('es');
         app()->setLocale('es');
 
+        // Seguridad: cabeceras de protección en todas las páginas web.
+        \Illuminate\Support\Facades\Route::pushMiddlewareToGroup('web', \App\Http\Middleware\SecurityHeaders::class);
+
+        // En producción, forzar HTTPS en los enlaces generados.
+        if (app()->environment('production')) {
+            \Illuminate\Support\Facades\URL::forceScheme('https');
+        }
+
         // Comparte el perfil del negocio con TODAS las vistas (web y PDF).
         try {
             $perfil = Schema::hasTable('perfil_negocio')

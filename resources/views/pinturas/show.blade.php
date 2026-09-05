@@ -76,7 +76,7 @@
                             <td class="py-2 pr-3 text-center">{{ $g->estanones_pintados ?? '—' }}</td>
                             <td class="py-2 pr-3">{{ $g->color ?? '—' }}</td>
                             <td class="py-2 pr-3">{{ $g->responsable ?? '—' }}</td>
-                            <td class="py-2 text-right">@if(auth()->user()->esAdmin())<form action="{{ route('pinturas.gasto.borrar', [$pintura, $g]) }}" method="POST" onsubmit="return confirm('¿Eliminar gasto?')">@csrf @method('DELETE')<button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif</td>
+                            <td class="py-2 text-right">@if(auth()->user()->esAdmin())<form action="{{ route('pinturas.gasto.borrar', [$pintura, $g]) }}" method="POST" data-confirm="¿Eliminar gasto?">@csrf @method('DELETE')<button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif</td>
                         </tr>
                     @empty
                         <tr><td colspan="6" class="py-6 text-center text-gray-400">Aún no hay gastos.</td></tr>

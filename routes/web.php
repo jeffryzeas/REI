@@ -13,6 +13,7 @@ use App\Http\Controllers\PerfilNegocioController;
 use App\Http\Controllers\PersonalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProveedorController;
+use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\DesechoController;
 use App\Http\Controllers\InsumoController;
 use App\Http\Controllers\MensajeController;
@@ -67,6 +68,11 @@ Route::get('/dashboard', function () {
         'despTerminados'  => \App\Models\Despacho::where('estado', 'completo')->count(),
         'ultimosDespachos'=> \App\Models\Despacho::with('ordenTrabajo')->orderByDesc('id')->limit(5)->get(),
         'alertas'         => $alertas,
+        'invSolventes'    => \Illuminate\Support\Facades\Schema::hasTable('solventes') ? \App\Models\Solvente::where('estado', 'activo')->count() : 0,
+        'invPinturas'     => \Illuminate\Support\Facades\Schema::hasTable('pinturas') ? \App\Models\Pintura::where('estado', 'activo')->count() : 0,
+        'invInsumos'      => \Illuminate\Support\Facades\Schema::hasTable('insumos') ? \App\Models\Insumo::count() : 0,
+        'invDesechos'     => \Illuminate\Support\Facades\Schema::hasTable('desechos') ? \App\Models\Desecho::whereMonth('fecha', now()->month)->whereYear('fecha', now()->year)->count() : 0,
+        'invPichingas'    => \Illuminate\Support\Facades\Schema::hasTable('pichinga_movimientos') ? (int) \App\Models\PichingaMovimiento::where('movimiento', 'lavada')->whereDate('fecha', now()->toDateString())->sum('cantidad') : 0,
     ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -127,6 +133,9 @@ Route::middleware('auth')->group(function () {
 
     // Mensajes / SMS (central)
     Route::get('mensajes', [MensajeController::class, 'index'])->name('mensajes.index')->middleware(CheckModule::class . ':mensajes');
+
+    // Reportes (solo vista en pantalla)
+    Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index')->middleware(CheckModule::class . ':reportes');
 
     // Resumen del día (SMS maestro)
     Route::get('resumen-dia', [ResumenController::class, 'index'])->name('resumen.dia')->middleware(CheckModule::class . ':resumen');

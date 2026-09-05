@@ -46,6 +46,14 @@ class User extends Authenticatable
         'proveedores'  => 'Proveedores',
         'personal'     => 'Personal',
         'transporte'   => 'Transporte',
+        'solventes'    => 'Inventario · Solventes',
+        'pinturas'     => 'Inventario · Pintura',
+        'insumos'      => 'Inventario · Insumos',
+        'desechos'     => 'Desechos de envases',
+        'pichingas'    => 'Lavado de pichingas',
+        'mensajes'     => 'Mensajes / SMS',
+        'resumen'      => 'Resumen del día (SMS)',
+        'calculadora'  => 'Calculadora',
         'auditoria'    => 'Auditoría / Bitácora',
     ];
 

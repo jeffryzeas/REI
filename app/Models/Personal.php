@@ -16,6 +16,7 @@ class Personal extends Model
     public static function puestos(): array
     {
         return [
+            'operario'   => 'Operario',
             'operador'   => 'Operador de Pintura',
             'inspector'  => 'Inspector de Calidad',
             'supervisor' => 'Supervisor de Producción',

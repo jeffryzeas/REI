@@ -54,7 +54,7 @@ class PersonalController extends Controller
         $data = $request->validate([
             'nombre'   => 'required|string|max:255',
             'cedula'   => 'nullable|string|max:50',
-            'puesto'   => 'nullable|in:operador,inspector,supervisor,chofer,gerente,receptor',
+            'puesto'   => 'nullable|in:operario,operador,inspector,supervisor,chofer,gerente,receptor',
             'telefono' => 'nullable|string|max:50',
             'email'    => 'nullable|email|max:255',
             'activo'   => 'nullable|boolean',

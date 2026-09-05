@@ -30,6 +30,13 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
+        // Trampa anti-bots: si el campo oculto viene lleno, es un robot.
+        if (filled($this->input('website'))) {
+            throw ValidationException::withMessages([
+                'username' => 'No se pudo validar el acceso.',
+            ]);
+        }
+
         // reCAPTCHA v3 (invisible, por puntaje). Solo si está configurado.
         $perfil = \App\Models\PerfilNegocio::actual();
         if (! empty($perfil->recaptcha_secret)) {

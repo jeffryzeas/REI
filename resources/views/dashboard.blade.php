@@ -94,6 +94,23 @@
         </div>
     </div>
 
+    @if(isset($alertas) && $alertas->count())
+    <div class="bg-white rounded-xl shadow p-6 mb-6 border-l-4 border-red-400">
+        <h3 class="flex items-center gap-2 text-sm font-bold uppercase text-red-600 mb-3"><i data-lucide="alert-triangle" class="size-4"></i> Alertas de inventario ({{ $alertas->count() }})</h3>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            @foreach ($alertas as $a)
+                <a href="{{ $a['url'] }}" class="flex items-center gap-3 border border-red-100 bg-red-50/50 rounded-lg p-3 hover:bg-red-50">
+                    <i data-lucide="alert-circle" class="size-5 text-red-500 shrink-0"></i>
+                    <div class="min-w-0">
+                        <div class="text-sm font-semibold text-azul-950 truncate">{{ $a['nombre'] }} @if($a['codigo'])<span class="font-mono text-xs text-gray-400">· {{ $a['codigo'] }}</span>@endif</div>
+                        <div class="text-xs text-gray-500">{{ $a['tipo'] }} · queda <span class="font-bold text-red-600">{{ $a['valor'] }}</span></div>
+                    </div>
+                </a>
+            @endforeach
+        </div>
+    </div>
+    @endif
+
     {{-- Flujo del proceso --}}
     <div class="bg-white rounded-xl shadow p-6">
         <h3 class="text-sm font-bold uppercase text-azul-800 mb-4">Flujo del proceso</h3>

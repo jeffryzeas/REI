@@ -67,6 +67,35 @@
 </style>
 </head>
 <body class="min-h-screen bg-gray-100 text-gray-800 antialiased">
+{{-- Barra de carga (no bloquea: es solo visual) --}}
+<div id="reiLoad" style="position:fixed;top:0;left:0;height:3px;width:0;z-index:9999;background:linear-gradient(90deg,#0B3C74,#c9971f);transition:width .25s ease;box-shadow:0 0 8px rgba(201,151,31,.6)"></div>
+<script>
+    (function(){
+        var bar = document.getElementById('reiLoad');
+        var timer;
+        function start(){
+            if (!bar) return;
+            bar.style.width = '0';
+            var p = 8;
+            bar.style.width = p + '%';
+            clearInterval(timer);
+            timer = setInterval(function(){
+                p += Math.max(0.5, (90 - p) * 0.08);
+                if (p >= 90) { p = 90; clearInterval(timer); }
+                bar.style.width = p + '%';
+            }, 200);
+        }
+        // Al enviar un formulario o navegar por un enlace interno, arranca la barra.
+        document.addEventListener('submit', function(e){
+            if (e.target && e.target.method && e.target.method.toLowerCase() !== 'get') start();
+        }, true);
+        document.addEventListener('click', function(e){
+            var a = e.target.closest ? e.target.closest('a') : null;
+            if (a && a.href && a.target !== '_blank' && !a.href.includes('#') && a.origin === location.origin) start();
+        }, true);
+        window.addEventListener('pageshow', function(){ if (bar){ clearInterval(timer); bar.style.width = '100%'; setTimeout(function(){ bar.style.width='0'; }, 300); } });
+    })();
+</script>
 @php
     $u = auth()->user();
     $todos = [
@@ -80,6 +109,14 @@
         ['label'=>'Proveedores',        'icon'=>'handshake',        'url'=>route('proveedores.index'),  'active'=>request()->routeIs('proveedores.*'),'perm'=>'proveedores'],
         ['label'=>'Personal',           'icon'=>'id-card',          'url'=>route('personal.index'),     'active'=>request()->routeIs('personal.*'),   'perm'=>'personal'],
         ['label'=>'Transporte',         'icon'=>'truck',            'url'=>route('transportes.index'),  'active'=>request()->routeIs('transportes.*'),'perm'=>'transporte'],
+        ['label'=>'Solventes',          'icon'=>'fuel',             'url'=>route('solventes.index'),    'active'=>request()->routeIs('solventes.*'),  'perm'=>'solventes'],
+        ['label'=>'Pintura',            'icon'=>'paint-bucket',     'url'=>route('pinturas.index'),     'active'=>request()->routeIs('pinturas.*'),   'perm'=>'pinturas'],
+        ['label'=>'Insumos',            'icon'=>'package-2',        'url'=>route('insumos.index'),      'active'=>request()->routeIs('insumos.*'),    'perm'=>'insumos'],
+        ['label'=>'Desechos',           'icon'=>'trash-2',          'url'=>route('desechos.index'),     'active'=>request()->routeIs('desechos.*'),   'perm'=>'desechos'],
+        ['label'=>'Lavado pichingas',   'icon'=>'washing-machine',  'url'=>route('pichingas.index'),    'active'=>request()->routeIs('pichingas.*'),  'perm'=>'pichingas'],
+        ['label'=>'Mensajes / SMS',     'icon'=>'send',             'url'=>route('mensajes.index'),     'active'=>request()->routeIs('mensajes.*'),   'perm'=>'mensajes'],
+        ['label'=>'Resumen del día',    'icon'=>'clipboard-list',   'url'=>route('resumen.dia'),        'active'=>request()->routeIs('resumen.*'),    'perm'=>'resumen'],
+        ['label'=>'Calculadora',        'icon'=>'calculator',       'url'=>route('calculadora'),        'active'=>request()->routeIs('calculadora'),  'perm'=>'calculadora'],
         ['label'=>'Auditoría',          'icon'=>'history',          'url'=>route('auditoria.index'),    'active'=>request()->routeIs('auditoria.*'),  'perm'=>'auditoria'],
         ['label'=>'Usuarios',           'icon'=>'user-cog',         'url'=>route('usuarios.index'),     'active'=>request()->routeIs('usuarios.*'),   'perm'=>'usuarios'],
         ['label'=>'Registro de errores','icon'=>'bug',              'url'=>route('logs.index'),         'active'=>request()->routeIs('logs.*'),       'perm'=>'logs'],
@@ -126,10 +163,6 @@
             @endforeach
             <p id="reiMenuVacio" class="hidden text-center text-white/40 text-xs py-4">Nada coincide con esa búsqueda.</p>
         </nav>
-
-        <div class="px-5 py-3 border-t border-white/10 text-[11px] text-white/40">
-            Recolectamos · Reciclamos · Reutilizamos
-        </div>
     </aside>
 
     {{-- ===== COLUMNA DE CONTENIDO ===== --}}

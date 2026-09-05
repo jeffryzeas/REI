@@ -13,6 +13,13 @@ use App\Http\Controllers\PerfilNegocioController;
 use App\Http\Controllers\PersonalController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ProveedorController;
+use App\Http\Controllers\DesechoController;
+use App\Http\Controllers\InsumoController;
+use App\Http\Controllers\MensajeController;
+use App\Http\Controllers\PichingaController;
+use App\Http\Controllers\PinturaController;
+use App\Http\Controllers\ResumenController;
+use App\Http\Controllers\SolventeController;
 use App\Http\Controllers\TransporteController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Middleware\CheckModule;
@@ -21,6 +28,33 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', fn () => redirect()->route('dashboard'));
 
 Route::get('/dashboard', function () {
+    // Alertas de inventario (lo que está por agotarse)
+    $alertas = collect();
+    try {
+        if (\Illuminate\Support\Facades\Schema::hasTable('insumos')) {
+            foreach (\App\Models\Insumo::all() as $i) {
+                if ($i->porAgotarse()) {
+                    $alertas->push(['tipo' => 'Insumo', 'codigo' => $i->codigo, 'nombre' => $i->nombre, 'valor' => rtrim(rtrim(number_format($i->stock(), 2), '0'), '.') . ' ' . $i->unidad, 'url' => route('insumos.show', $i)]);
+                }
+            }
+        }
+        if (\Illuminate\Support\Facades\Schema::hasTable('pinturas')) {
+            foreach (\App\Models\Pintura::where('estado', 'activo')->get() as $pt) {
+                if ($pt->porAgotarse()) {
+                    $alertas->push(['tipo' => 'Pintura', 'codigo' => $pt->codigo, 'nombre' => $pt->nombre, 'valor' => rtrim(rtrim(number_format($pt->disponible(), 2), '0'), '.') . ' cub', 'url' => route('pinturas.show', $pt)]);
+                }
+            }
+        }
+        if (\Illuminate\Support\Facades\Schema::hasTable('solventes')) {
+            foreach (\App\Models\Solvente::where('estado', 'activo')->get() as $sv) {
+                if ($sv->disponible() <= 5) {
+                    $alertas->push(['tipo' => 'Solvente', 'codigo' => $sv->codigo, 'nombre' => $sv->nombre, 'valor' => rtrim(rtrim(number_format($sv->disponible(), 2), '0'), '.') . ' gal', 'url' => route('solventes.show', $sv)]);
+                }
+            }
+        }
+    } catch (\Throwable $e) {
+    }
+
     return view('dashboard', [
         'totBoletas'      => \App\Models\Boleta::count(),
         'totOrdenes'      => \App\Models\OrdenTrabajo::count(),
@@ -32,6 +66,7 @@ Route::get('/dashboard', function () {
         'despRuta'        => \App\Models\Despacho::where('estado', 'parcial')->count(),
         'despTerminados'  => \App\Models\Despacho::where('estado', 'completo')->count(),
         'ultimosDespachos'=> \App\Models\Despacho::with('ordenTrabajo')->orderByDesc('id')->limit(5)->get(),
+        'alertas'         => $alertas,
     ]);
 })->middleware(['auth', 'verified'])->name('dashboard');
 
@@ -61,6 +96,43 @@ Route::middleware('auth')->group(function () {
     Route::resource('proveedores', ProveedorController::class)->parameters(['proveedores' => 'proveedor'])->middleware(CheckModule::class . ':proveedores');
     Route::resource('personal', PersonalController::class)->parameters(['personal' => 'persona'])->middleware(CheckModule::class . ':personal');
     Route::resource('transportes', TransporteController::class)->middleware(CheckModule::class . ':transporte');
+
+    // Inventario · Solventes
+    Route::resource('solventes', SolventeController::class)->middleware(CheckModule::class . ':solventes');
+    Route::post('solventes/{solvente}/consumo', [SolventeController::class, 'consumo'])->name('solventes.consumo')->middleware(CheckModule::class . ':solventes');
+    Route::delete('solventes/{solvente}/consumo/{consumo}', [SolventeController::class, 'borrarConsumo'])->name('solventes.consumo.borrar')->middleware(CheckModule::class . ':solventes');
+    Route::post('solventes/{solvente}/finalizar', [SolventeController::class, 'finalizar'])->name('solventes.finalizar')->middleware(CheckModule::class . ':solventes');
+
+    // Inventario · Pintura
+    Route::resource('pinturas', PinturaController::class)->middleware(CheckModule::class . ':pinturas');
+    Route::post('pinturas/{pintura}/entrada', [PinturaController::class, 'agregarEntrada'])->name('pinturas.entrada')->middleware(CheckModule::class . ':pinturas');
+    Route::post('pinturas/{pintura}/gasto', [PinturaController::class, 'gasto'])->name('pinturas.gasto')->middleware(CheckModule::class . ':pinturas');
+    Route::delete('pinturas/{pintura}/gasto/{gasto}', [PinturaController::class, 'borrarGasto'])->name('pinturas.gasto.borrar')->middleware(CheckModule::class . ':pinturas');
+    Route::post('pinturas/{pintura}/finalizar', [PinturaController::class, 'finalizar'])->name('pinturas.finalizar')->middleware(CheckModule::class . ':pinturas');
+
+    // Inventario · Insumos (trapos, fibra, alambrina, esponja, otros)
+    Route::resource('insumos', InsumoController::class)->middleware(CheckModule::class . ':insumos');
+    Route::post('insumos/{insumo}/movimiento', [InsumoController::class, 'movimiento'])->name('insumos.movimiento')->middleware(CheckModule::class . ':insumos');
+    Route::delete('insumos/{insumo}/movimiento/{movimiento}', [InsumoController::class, 'borrarMovimiento'])->name('insumos.movimiento.borrar')->middleware(CheckModule::class . ':insumos');
+
+    // Desechos de envases
+    Route::resource('desechos', DesechoController::class)->middleware(CheckModule::class . ':desechos');
+
+    // Lavado de pichingas
+    Route::get('pichingas', [PichingaController::class, 'index'])->name('pichingas.index')->middleware(CheckModule::class . ':pichingas');
+    Route::post('pichingas', [PichingaController::class, 'store'])->name('pichingas.store')->middleware(CheckModule::class . ':pichingas');
+    Route::post('pichingas-tipo', [PichingaController::class, 'agregarTipo'])->name('pichingas.tipo')->middleware(CheckModule::class . ':pichingas');
+    Route::delete('pichingas-tipo/{tipo}', [PichingaController::class, 'borrarTipo'])->name('pichingas.tipo.borrar')->middleware(CheckModule::class . ':pichingas');
+    Route::delete('pichingas/{pichinga}', [PichingaController::class, 'destroy'])->name('pichingas.destroy')->middleware(CheckModule::class . ':pichingas');
+
+    // Mensajes / SMS (central)
+    Route::get('mensajes', [MensajeController::class, 'index'])->name('mensajes.index')->middleware(CheckModule::class . ':mensajes');
+
+    // Resumen del día (SMS maestro)
+    Route::get('resumen-dia', [ResumenController::class, 'index'])->name('resumen.dia')->middleware(CheckModule::class . ':resumen');
+
+    // Calculadora
+    Route::get('calculadora', fn () => view('herramientas.calculadora'))->name('calculadora')->middleware(CheckModule::class . ':calculadora');
 
     // Auditoria (solo lectura)
     Route::get('auditoria', [AuditoriaController::class, 'index'])->name('auditoria.index')->middleware(CheckModule::class . ':auditoria');

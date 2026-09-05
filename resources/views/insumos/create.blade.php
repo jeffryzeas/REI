@@ -1,0 +1,4 @@
+<x-app-layout title="Nuevo insumo">
+    <x-slot name="header"><div class="flex items-center gap-2"><i data-lucide="plus" class="size-5 text-azul-800"></i><h2 class="text-xl font-bold text-azul-950">Nuevo insumo</h2></div></x-slot>
+    <div class="max-w-3xl mx-auto"><div class="bg-white rounded-xl shadow p-6"><form action="{{ route('insumos.store') }}" method="POST">@csrf @include('insumos._form')</form></div></div>
+</x-app-layout>

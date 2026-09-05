@@ -1,0 +1,96 @@
+<?php
+
+namespace App\Models;
+
+use App\Models\Concerns\Auditable;
+use Illuminate\Database\Eloquent\Model;
+
+class Solvente extends Model
+{
+    use Auditable;
+
+    protected $guarded = [];
+    protected $casts = [
+        'fecha_inicio'    => 'date',
+        'galones_total'   => 'decimal:2',
+        'rinde_por_cubeta'=> 'decimal:2',
+    ];
+
+    public function consumos()
+    {
+        return $this->hasMany(SolventeConsumo::class)->orderBy('fecha');
+    }
+
+    public static function tipos(): array
+    {
+        return ['thinner' => 'Thinner', 'varsol' => 'Varsol'];
+    }
+
+    public static function propositos(): array
+    {
+        return ['lavar' => 'Lavar', 'pintar' => 'Pintar (diluir)'];
+    }
+
+    /** Rinde por cubeta por defecto según el tipo (lavado). */
+    public static function rindeDefault(string $tipo): int
+    {
+        return $tipo === 'varsol' ? 100 : 30;
+    }
+
+    public function consumido(): float
+    {
+        return (float) $this->consumos()->sum('galones');
+    }
+
+    public function disponible(): float
+    {
+        return (float) $this->galones_total - $this->consumido();
+    }
+
+    public function estanonesLavados(): int
+    {
+        return (int) $this->consumos()->sum('estanones_lavados');
+    }
+
+    public function revisados(): int
+    {
+        return (int) $this->consumos()->sum('revisados');
+    }
+
+    /** Últimos estañones pendientes de lavar registrados. */
+    public function pendientes(): int
+    {
+        $ult = $this->consumos()->whereNotNull('pendientes')->orderByDesc('fecha')->orderByDesc('id')->first();
+        return (int) ($ult->pendientes ?? 0);
+    }
+
+    /** Genera el texto del SMS listo para WhatsApp. */
+    public function textoSms(): string
+    {
+        $l = [];
+        $l[] = '📊 *CONSUMO: ' . mb_strtoupper($this->nombre) . '* 🛢️';
+        $l[] = '📅 *Inicio: ' . optional($this->fecha_inicio)->format('d/m/Y') . '*';
+        $l[] = '📜 *Historial de retiros:*';
+        $l[] = '';
+
+        $porFecha = $this->consumos()->get()->groupBy(fn ($c) => optional($c->fecha)->format('d/m'));
+        foreach ($porFecha as $fecha => $items) {
+            $l[] = '*' . $fecha . ':*';
+            foreach ($items as $c) {
+                $g = rtrim(rtrim(number_format($c->galones, 2, '.', ''), '0'), '.');
+                $l[] = '👤 ' . ($c->persona ?? '—') . ': ' . $g . ' galones';
+            }
+        }
+
+        $total = rtrim(rtrim(number_format($this->consumido(), 2, '.', ''), '0'), '.');
+        $disp  = rtrim(rtrim(number_format($this->disponible(), 2, '.', ''), '0'), '.');
+
+        $l[] = '';
+        $l[] = '📈 *Resumen:*';
+        $l[] = '• *Total :* ' . $total . ' galones ';
+        $l[] = '• *Total General Consumido:* ' . $total . ' galones 📉';
+        $l[] = '• *Disponibilidad Actual:* ' . $disp . ' galones ✅';
+
+        return implode("\n", $l);
+    }
+}

@@ -49,9 +49,14 @@ class Sms
         }
         $l[] = '';
 
-        // Estañones lavados — SIEMPRE todos los lavadores, aunque hoy laven 0.
+        // Estañones lavados — SIEMPRE los lavadores REALES (los que registraron lavado),
+        // NO los que solo agarraron solvente para uso vario/diario.
         $l[] = '📋 *Estañones Lavados*';
         $lavadores = SolventeConsumo::whereHas('solvente', fn ($q) => $q->where('proposito', 'lavar'))
+            ->where('uso_vario', false)
+            ->where(function ($w) {
+                $w->whereNotNull('estanones_lavados')->orWhereNotNull('revisados')->orWhereNotNull('pendientes');
+            })
             ->whereNotNull('persona')->distinct()->orderBy('persona')->pluck('persona');
 
         if ($lavadores->isEmpty()) {
@@ -59,9 +64,11 @@ class Sms
         }
         foreach ($lavadores as $lav) {
             $hoy = SolventeConsumo::whereDate('fecha', $f)->where('persona', $lav)
+                ->where('uso_vario', false)
                 ->whereHas('solvente', fn ($q) => $q->where('proposito', 'lavar'))->get();
             $ultPend = SolventeConsumo::where('persona', $lav)
                 ->whereHas('solvente', fn ($q) => $q->where('proposito', 'lavar'))
+                ->where('uso_vario', false)
                 ->whereNotNull('pendientes')->orderByDesc('fecha')->orderByDesc('id')->value('pendientes');
 
             $l[] = '• *' . $lav . ':*';

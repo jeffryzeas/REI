@@ -8,15 +8,11 @@
 @php $favi = (!empty($perfil->logo) && \Illuminate\Support\Facades\Storage::disk('public')->exists($perfil->logo)) ? asset('storage/'.$perfil->logo) : null; @endphp
 @if($favi)<link rel="icon" href="{{ $favi }}">@endif
 
-    <script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-    <script>
-      tailwind.config = { theme: { extend: { colors: {
-        azul: { 950:'#061a33', 900:'#082a52', 800:'#0B3C74', 600:'#145ca6', 400:'#3d84cf', 100:'#d7e5f5', 50:'#eef3fb' },
-        oro:  { 700:'#a9791c', 500:'#c9971f', 300:'#e8c766' },
-        blue: { 50:'#eef3fb',100:'#d7e5f5',200:'#b3ccec',300:'#8fb3e0',400:'#3d84cf',500:'#1c6fc0',600:'#0B3C74',700:'#0a3363',800:'#082a52',900:'#061a33',950:'#04122a' },
-      }}}}
-    </script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+@php
+    $reiHexRgb = function ($hex, $def) { $h = ltrim($hex ?: $def, '#'); if (strlen($h) === 3) { $h = $h[0].$h[0].$h[1].$h[1].$h[2].$h[2]; } return hexdec(substr($h,0,2)).' '.hexdec(substr($h,2,2)).' '.hexdec(substr($h,4,2)); };
+@endphp
+    <style>:root{ --azul-800: {{ $reiHexRgb($perfil->color_primario ?? '#0B3C74', '#0B3C74') }}; --oro-500: {{ $reiHexRgb($perfil->color_secundario ?? '#c9971f', '#c9971f') }}; }</style>
+    @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 <body class="antialiased">
     <div class="min-h-screen flex flex-col items-center justify-center px-4 bg-gradient-to-br from-azul-950 via-azul-800 to-azul-600">

@@ -16,86 +16,22 @@
 @php $favi = (!empty($perfil->logo) && \Illuminate\Support\Facades\Storage::disk('public')->exists($perfil->logo)) ? asset('storage/'.$perfil->logo) : null; @endphp
 @if($favi)<link rel="icon" href="{{ $favi }}">@endif
 
-<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-<style>[x-cloak]{display:none!important}</style>
-<script>
-  tailwind.config = {
-    darkMode: 'class',
-    theme: { extend: { colors: {
-      azul: { 950:'#061a33', 900:'#082a52', 800:'{{ $perfil->color_primario ?? '#0B3C74' }}', 600:'#145ca6', 400:'#3d84cf', 100:'#d7e5f5', 50:'#eef3fb' },
-      oro:  { 700:'#a9791c', 500:'{{ $perfil->color_secundario ?? '#c9971f' }}', 300:'#e8c766' },
-      // Se remapea el "blue" por defecto al azul institucional, así las
-      // vistas que usan blue-600/800/900 adoptan el color automáticamente.
-      blue: { 50:'#eef3fb',100:'#d7e5f5',200:'#b3ccec',300:'#8fb3e0',400:'#3d84cf',500:'#1c6fc0',600:'#0B3C74',700:'#0a3363',800:'#082a52',900:'#061a33',950:'#04122a' },
-    }}}
-  }
-</script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
+@php
+    $reiHexRgb = function ($hex, $def) {
+        $h = ltrim($hex ?: $def, '#');
+        if (strlen($h) === 3) { $h = $h[0].$h[0].$h[1].$h[1].$h[2].$h[2]; }
+        return hexdec(substr($h, 0, 2)) . ' ' . hexdec(substr($h, 2, 2)) . ' ' . hexdec(substr($h, 4, 2));
+    };
+    $azul800rgb = $reiHexRgb($perfil->color_primario ?? '#0B3C74', '#0B3C74');
+    $oro500rgb  = $reiHexRgb($perfil->color_secundario ?? '#c9971f', '#c9971f');
+@endphp
+<style>:root{ --azul-800: {{ $azul800rgb }}; --oro-500: {{ $oro500rgb }}; }</style>
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 
-<style>
-/* ===== MODO OSCURO (overrides sobre las clases que ya usan las vistas) ===== */
-.dark body { background-color:#0f1520; color:#d1d9e6; }
-.dark main { background-color:#0f1520; }
-.dark header.bg-white { background-color:#16202e !important; border-color:#263243 !important; }
-.dark .bg-white { background-color:#182233 !important; }
-.dark .bg-gray-50, .dark .bg-gray-100, .dark .bg-slate-100 { background-color:#1c2838 !important; }
-.dark .bg-blue-50 { background-color:#142338 !important; }
-.dark .bg-green-50, .dark .bg-emerald-50 { background-color:#0f2a20 !important; }
-.dark .bg-red-50 { background-color:#2a1414 !important; }
-.dark .text-azul-950, .dark .text-blue-900 { color:#eef3fb !important; }
-.dark .text-azul-800, .dark .text-blue-800 { color:#7fb0e8 !important; }
-.dark .text-gray-900,.dark .text-gray-800 { color:#e5ebf3 !important; }
-.dark .text-gray-700 { color:#c3cbd8 !important; }
-.dark .text-gray-600 { color:#aab6c7 !important; }
-.dark .text-gray-500 { color:#8b96a8 !important; }
-.dark .border-gray-200,.dark .border-gray-300,.dark .border-slate-200 { border-color:#2a3648 !important; }
-.dark .divide-y > * + * { border-color:#2a3648 !important; }
-.dark input,.dark select,.dark textarea { background-color:#101826 !important; color:#e5ebf3 !important; border-color:#2a3648 !important; }
-.dark input::placeholder,.dark textarea::placeholder { color:#5c6779; }
-
-/* Alto real del menú en celular (evita que el 100vh quede tapado) */
-#appSidebar { height:100vh; }
-@supports (height:100dvh){ #appSidebar{ height:100dvh; } }
-@media (min-width:1024px){ #appSidebar{ height:100vh; } }
-#reiMenu { padding-bottom:28px; -webkit-overflow-scrolling:touch; }
-
-/* ===== Campo lleno = borde verde (feedback visual) ===== */
-.rei-lleno { border-color:#16a34a !important; background-color:#f0fdf4 !important; }
-.dark .rei-lleno { background-color:#0f2a20 !important; border-color:#22c55e !important; }
-</style>
 </head>
-<body class="min-h-screen bg-gray-100 text-gray-800 antialiased">
+<body class="min-h-screen bg-gray-100 text-gray-800 antialiased" data-ok="{{ session('ok') }}" data-error="{{ session('error') }}">
 {{-- Barra de carga (no bloquea: es solo visual) --}}
 <div id="reiLoad" style="position:fixed;top:0;left:0;height:3px;width:0;z-index:9999;background:linear-gradient(90deg,#0B3C74,#c9971f);transition:width .25s ease;box-shadow:0 0 8px rgba(201,151,31,.6)"></div>
-<script>
-    (function(){
-        var bar = document.getElementById('reiLoad');
-        var timer;
-        function start(){
-            if (!bar) return;
-            bar.style.width = '0';
-            var p = 8;
-            bar.style.width = p + '%';
-            clearInterval(timer);
-            timer = setInterval(function(){
-                p += Math.max(0.5, (90 - p) * 0.08);
-                if (p >= 90) { p = 90; clearInterval(timer); }
-                bar.style.width = p + '%';
-            }, 200);
-        }
-        // Al enviar un formulario o navegar por un enlace interno, arranca la barra.
-        document.addEventListener('submit', function(e){
-            if (e.target && e.target.method && e.target.method.toLowerCase() !== 'get' && !e.target.getAttribute('data-confirm')) start();
-        }, true);
-        document.addEventListener('click', function(e){
-            var a = e.target.closest ? e.target.closest('a') : null;
-            if (a && a.href && a.target !== '_blank' && !a.href.includes('#') && a.origin === location.origin) start();
-        }, true);
-        window.addEventListener('pageshow', function(){ if (bar){ clearInterval(timer); bar.style.width = '100%'; setTimeout(function(){ bar.style.width='0'; }, 300); } });
-    })();
-</script>
 @php
     $u = auth()->user();
     $todos = [
@@ -210,91 +146,6 @@
     </div>
 </div>
 
-<script>
-    lucide.createIcons();
-
-    function toggleSidebar() {
-        const menu  = document.getElementById('appSidebar');
-        const fondo = document.getElementById('sidebarOverlay');
-        const abierto = menu.classList.toggle('-translate-x-full') === false;
-        fondo.classList.toggle('hidden', !abierto);
-        document.body.style.overflow = abierto ? 'hidden' : '';
-    }
-
-    // Buscador del menú
-    (function () {
-        const b = document.getElementById('reiBuscarMenu');
-        const vacio = document.getElementById('reiMenuVacio');
-        if (!b) return;
-        const norm = t => (t||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-        b.addEventListener('input', function () {
-            const q = norm(b.value.trim());
-            let vis = 0;
-            document.querySelectorAll('.rei-item-menu').forEach(function (a) {
-                const ok = q === '' || norm(a.dataset.menuTexto).includes(q);
-                a.classList.toggle('hidden', !ok);
-                if (ok) vis++;
-            });
-            if (vacio) vacio.classList.toggle('hidden', vis > 0);
-        });
-    })();
-
-    // Modo oscuro
-    function reiIconoModo() {
-        const oscuro = document.documentElement.classList.contains('dark');
-        document.getElementById('reiIconoOscuro')?.classList.toggle('hidden', oscuro);
-        document.getElementById('reiIconoClaro')?.classList.toggle('hidden', !oscuro);
-    }
-    function reiModoOscuro() {
-        const oscuro = document.documentElement.classList.toggle('dark');
-        localStorage.setItem('rei-tema', oscuro ? 'oscuro' : 'claro');
-        reiIconoModo();
-    }
-    reiIconoModo();
-
-    // ===== Confirmaciones bonitas (SweetAlert) en vez del confirm() del navegador =====
-    document.addEventListener('submit', function(e){
-        var form = e.target;
-        if (!form || !form.getAttribute) return;
-        var msg = form.getAttribute('data-confirm');
-        if (!msg) return;
-        e.preventDefault();
-        e.stopPropagation();
-        Swal.fire({
-            title: '¿Confirmar?',
-            text: msg,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonText: 'Sí, continuar',
-            cancelButtonText: 'Cancelar',
-            confirmButtonColor: '#0B3C74',
-            cancelButtonColor: '#9ca3af',
-            reverseButtons: true
-        }).then(function(r){ if (r.isConfirmed) { form.submit(); } });
-    }, true);
-
-    // ===== Marca en verde los campos que tienen datos =====
-    function reiMarcarLlenos(scope){
-        (scope || document).querySelectorAll('input, select, textarea').forEach(function(el){
-            if (['checkbox','radio','file','hidden','submit','button'].includes(el.type)) return;
-            var pintar = function(){
-                var v = (el.value || '').toString().trim();
-                el.classList.toggle('rei-lleno', v !== '');
-            };
-            pintar();
-            el.addEventListener('input', pintar);
-            el.addEventListener('change', pintar);
-        });
-    }
-    document.addEventListener('DOMContentLoaded', function(){ reiMarcarLlenos(document); });
-
-    @if(session('ok'))
-        Swal.fire({ icon:'success', title:'Listo', text:@json(session('ok')), confirmButtonColor:'#0B3C74' });
-    @endif
-    @if(session('error'))
-        Swal.fire({ icon:'warning', title:'Atención', text:@json(session('error')), confirmButtonColor:'#0B3C74' });
-    @endif
-</script>
 @stack('scripts')
 </body>
 </html>

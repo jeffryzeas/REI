@@ -56,15 +56,7 @@
         <p class="text-center text-[10px] text-gray-400">Protegido con verificación de seguridad</p>
     </form>
 
-    <script src="https://unpkg.com/lucide@latest"></script>
     <script>
-        lucide.createIcons();
-
-        function reiVerClave(btn){
-            var inp = btn.parentElement.querySelector('input');
-            inp.type = inp.type === 'password' ? 'text' : 'password';
-        }
-
         // Loading no bloqueante en el botón al enviar
         var reiForm = document.getElementById('reiLoginForm');
         function reiLoadingBoton(){

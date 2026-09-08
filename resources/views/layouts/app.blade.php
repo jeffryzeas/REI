@@ -116,7 +116,6 @@
         ['label'=>'Lavado pichingas',   'icon'=>'washing-machine',  'url'=>route('pichingas.index'),    'active'=>request()->routeIs('pichingas.*'),  'perm'=>'pichingas'],
         ['label'=>'Mensajes / SMS',     'icon'=>'send',             'url'=>route('mensajes.index'),     'active'=>request()->routeIs('mensajes.*'),   'perm'=>'mensajes'],
         ['label'=>'Reportes',           'icon'=>'bar-chart-3',      'url'=>route('reportes.index'),     'active'=>request()->routeIs('reportes.*'),   'perm'=>'reportes'],
-        ['label'=>'Resumen del día',    'icon'=>'clipboard-list',   'url'=>route('resumen.dia'),        'active'=>request()->routeIs('resumen.*'),    'perm'=>'resumen'],
         ['label'=>'Calculadora',        'icon'=>'calculator',       'url'=>route('calculadora'),        'active'=>request()->routeIs('calculadora'),  'perm'=>'calculadora'],
         ['label'=>'Auditoría',          'icon'=>'history',          'url'=>route('auditoria.index'),    'active'=>request()->routeIs('auditoria.*'),  'perm'=>'auditoria'],
         ['label'=>'Usuarios',           'icon'=>'user-cog',         'url'=>route('usuarios.index'),     'active'=>request()->routeIs('usuarios.*'),   'perm'=>'usuarios'],

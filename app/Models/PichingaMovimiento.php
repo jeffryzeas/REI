@@ -11,7 +11,7 @@ class PichingaMovimiento extends Model
 
     protected $table = 'pichinga_movimientos';
     protected $guarded = [];
-    protected $casts = ['fecha' => 'date'];
+    protected $casts = ['fecha' => 'date', 'cuenta' => 'boolean'];
 
     public static function tiposConocidos()
     {

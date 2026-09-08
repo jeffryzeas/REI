@@ -36,9 +36,10 @@
 
         {{-- Registrar --}}
         <div class="bg-white rounded-xl shadow p-6">
-            <h3 class="flex items-center gap-2 text-sm font-bold uppercase text-azul-800 mb-4"><i data-lucide="plus-circle" class="size-4"></i> Registrar lavado / salida</h3>
+            <h3 class="flex items-center gap-2 text-sm font-bold uppercase text-azul-800 mb-4"><i data-lucide="plus-circle" class="size-4"></i> Registrar lavado / salida <span class="text-xs font-normal text-gray-400">(suma al inventario)</span></h3>
             <form action="{{ route('pichingas.store') }}" method="POST" class="grid md:grid-cols-6 gap-3 items-end">
                 @csrf
+                <input type="hidden" name="cuenta" value="1">
                 <div><label class="block text-xs font-medium text-gray-500 mb-1">Fecha</label><input type="date" name="fecha" value="{{ $fecha->format('Y-m-d') }}" required class="w-full rounded-lg border-gray-300 text-sm focus:border-azul-600 focus:ring-azul-600"></div>
                 <div class="md:col-span-2"><label class="block text-xs font-medium text-gray-500 mb-1">Tipo de pichinga</label>
                     <select name="tipo" required class="w-full rounded-lg border-gray-300 text-sm focus:border-azul-600 focus:ring-azul-600">
@@ -52,6 +53,20 @@
                 <div class="md:col-span-6"><button class="inline-flex items-center justify-center gap-2 bg-azul-800 hover:bg-oro-500 text-white text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="plus" class="size-4"></i> Agregar</button></div>
             </form>
         </div>
+
+        {{-- Ingreso simple del día (NO suma al inventario) --}}
+        <div class="bg-white rounded-xl shadow p-6 border-l-4 border-amber-300">
+            <h3 class="flex items-center gap-2 text-sm font-bold uppercase text-amber-700 mb-1"><i data-lucide="zap" class="size-4"></i> Ingreso simple del día</h3>
+            <p class="text-xs text-gray-500 mb-4">Para cosas por debajera / pedidos específicos. Aparece en el mensaje del día pero <strong>no suma al inventario</strong> ni necesita categoría fija.</p>
+            <form action="{{ route('pichingas.store') }}" method="POST" class="grid md:grid-cols-5 gap-3 items-end">
+                @csrf
+                <input type="hidden" name="cuenta" value="0">
+                <input type="hidden" name="movimiento" value="lavada">
+                <div><label class="block text-xs font-medium text-gray-500 mb-1">Fecha</label><input type="date" name="fecha" value="{{ $fecha->format('Y-m-d') }}" required class="w-full rounded-lg border-gray-300 text-sm focus:border-amber-500 focus:ring-amber-500"></div>
+                <div class="md:col-span-2"><label class="block text-xs font-medium text-gray-500 mb-1">Descripción (libre)</label><input type="text" name="tipo" required placeholder="Ej. Pichingas grandes, estañones..." class="w-full rounded-lg border-gray-300 text-sm focus:border-amber-500 focus:ring-amber-500"></div>
+                <div><label class="block text-xs font-medium text-gray-500 mb-1">Cantidad</label><input type="number" name="cantidad" required class="w-full rounded-lg border-gray-300 text-sm focus:border-amber-500 focus:ring-amber-500"></div>
+                <div><button class="inline-flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="plus" class="size-4"></i> Agregar</button></div>
+            </form>
 
         <div class="grid md:grid-cols-2 gap-6">
             {{-- Inventario por tipo --}}

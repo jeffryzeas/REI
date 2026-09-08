@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\PichingaMovimiento;
 use App\Models\PichingaTipo;
+use App\Support\Sms;
 use App\Models\Personal;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -17,13 +18,13 @@ class PichingaController extends Controller
 
         $movs = PichingaMovimiento::whereDate('fecha', $f)->orderByDesc('id')->get();
 
-        // Inventario por tipo (histórico): lavadas - salidas
-        $inventario = PichingaMovimiento::selectRaw("tipo,
+        // Inventario por tipo (histórico): lavadas - salidas — SOLO lo que suma (cuenta=true)
+        $inventario = PichingaMovimiento::where('cuenta', true)->selectRaw("tipo,
                 sum(case when movimiento = 'lavada' then cantidad else 0 end) as lavadas,
                 sum(case when movimiento = 'salida' then cantidad else 0 end) as salidas")
             ->groupBy('tipo')->orderBy('tipo')->get();
 
-        $sms = $this->armarSms4($fecha, $request->responsable);
+        $sms = Sms::pichingas($fecha, $request->responsable);
 
         $personal = Personal::where('activo', true)->orderBy('nombre')->get();
         $responsables = PichingaMovimiento::query()->select('responsable')->distinct()->whereNotNull('responsable')->pluck('responsable');
@@ -42,6 +43,7 @@ class PichingaController extends Controller
             'responsable' => 'nullable|string|max:255',
             'nota'        => 'nullable|string|max:255',
         ]);
+        $data['cuenta'] = $request->boolean('cuenta', true);
         PichingaMovimiento::create($data);
         return back()->with('ok', 'Registro guardado.');
     }
@@ -67,34 +69,4 @@ class PichingaController extends Controller
         return back()->with('ok', 'Registro eliminado.');
     }
 
-    private function armarSms4($fecha, ?string $responsable): string
-    {
-        $q = PichingaMovimiento::whereDate('fecha', $fecha->format('Y-m-d'))->where('movimiento', 'lavada');
-        if ($responsable) {
-            $q->where('responsable', $responsable);
-        }
-        $items = $q->get();
-
-        $l = [];
-        $l[] = '📝 *' . mb_strtoupper($responsable ?: 'PICHINGAS LAVADAS') . '*';
-        $l[] = '';
-        $l[] = '📊 *Pichingas Lavadas (' . $fecha->format('d/m/Y') . ')*';
-        $l[] = '';
-
-        $porTipo = $items->groupBy('tipo');
-        $total = 0;
-        foreach ($porTipo as $tipo => $g) {
-            $suma = (int) $g->sum('cantidad');
-            $total += $suma;
-            $l[] = ' * *' . $tipo . ':* ' . $suma . ' unidades';
-        }
-        if ($porTipo->isEmpty()) {
-            $l[] = ' * Sin pichingas lavadas.';
-        }
-
-        $l[] = '';
-        $l[] = '🧮 *Total de pichingas lavadas:* ' . $total . ' unidades';
-
-        return implode("\n", $l);
-    }
 }

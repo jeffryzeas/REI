@@ -85,10 +85,31 @@ class Sms
     public static function pichingas(Carbon $fecha, ?string $responsable = null): string
     {
         $f = $fecha->format('Y-m-d');
+
+        // Si no se eligió responsable pero TODO el día es de una sola persona, se usa esa.
+        if (! $responsable) {
+            $delDia = PichingaMovimiento::whereDate('fecha', $f)->where('movimiento', 'lavada')
+                ->whereNotNull('responsable')->distinct()->pluck('responsable');
+            if ($delDia->count() === 1) {
+                $responsable = $delDia->first();
+            }
+        }
+
         $l = [];
         $l[] = '📝 *' . mb_strtoupper($responsable ?: 'PICHINGAS LAVADAS') . '*';
         $l[] = '';
         $l[] = '📊 *Pichingas Lavadas (' . $fecha->format('d/m/Y') . ')*';
+
+        // Responsable(s) que lavaron ese día (para que el jefe sepa quién fue).
+        $quienes = PichingaMovimiento::whereDate('fecha', $f)->where('movimiento', 'lavada')
+            ->whereNotNull('responsable');
+        if ($responsable) {
+            $quienes->where('responsable', $responsable);
+        }
+        $quienes = $quienes->distinct()->orderBy('responsable')->pluck('responsable');
+        if ($quienes->isNotEmpty()) {
+            $l[] = '👤 *Responsable:* ' . $quienes->implode(', ');
+        }
         $l[] = '';
 
         // Movimientos del día (lo que se hizo hoy, cuente o no al inventario)

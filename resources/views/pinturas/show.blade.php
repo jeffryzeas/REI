@@ -4,7 +4,7 @@
             <div class="flex items-center gap-3">
                 <i data-lucide="paint-bucket" class="size-5 text-azul-800"></i>
                 <h2 class="text-xl font-bold text-azul-950">{{ $pintura->nombre }}</h2>
-                <span class="px-3 py-1 rounded-full text-xs font-bold {{ $pintura->estado === 'finalizado' ? 'bg-gray-200 text-gray-600' : 'bg-emerald-100 text-emerald-700' }}">{{ strtoupper($pintura->estado) }}</span>
+                @if($pintura->codigo)<span class="font-mono text-xs text-gray-400">· {{ $pintura->codigo }}</span>@endif
                 @if($pintura->porAgotarse())<span class="px-3 py-1 rounded-full text-xs font-bold bg-red-100 text-red-700">POR AGOTARSE</span>@endif
             </div>
             <div class="flex items-center gap-2">
@@ -15,15 +15,23 @@
         </div>
     </x-slot>
 
-    <div class="max-w-5xl mx-auto space-y-6">
-        <div class="grid grid-cols-3 gap-4">
+    <div class="max-w-5xl mx-auto" x-data="{ tab: 'resumen' }">
+        <div class="flex flex-wrap gap-1 bg-white rounded-xl shadow p-1 mb-6">
+            <button @click="tab='resumen'" :class="tab==='resumen' ? 'bg-azul-800 text-white' : 'text-gray-600 hover:bg-gray-50'" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"><i data-lucide="gauge" class="size-4"></i> Resumen</button>
+            <button @click="tab='entrada'" :class="tab==='entrada' ? 'bg-azul-800 text-white' : 'text-gray-600 hover:bg-gray-50'" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"><i data-lucide="plus-circle" class="size-4"></i> Entrada</button>
+            <button @click="tab='gasto'" :class="tab==='gasto' ? 'bg-azul-800 text-white' : 'text-gray-600 hover:bg-gray-50'" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"><i data-lucide="minus-circle" class="size-4"></i> Gasto del día</button>
+            <button @click="tab='historial'" :class="tab==='historial' ? 'bg-azul-800 text-white' : 'text-gray-600 hover:bg-gray-50'" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"><i data-lucide="history" class="size-4"></i> Historial</button>
+        </div>
+
+        {{-- RESUMEN --}}
+        <div x-show="tab==='resumen'" x-cloak class="grid grid-cols-3 gap-4">
             <div class="bg-white rounded-xl shadow p-4"><div class="text-xs text-gray-500">Total entrada</div><div class="text-xl font-bold text-azul-950">{{ rtrim(rtrim(number_format($pintura->cubetas_total,2),'0'),'.') }} cub</div></div>
             <div class="bg-white rounded-xl shadow p-4"><div class="text-xs text-gray-500">Gastado</div><div class="text-xl font-bold text-amber-600">{{ rtrim(rtrim(number_format($pintura->gastado(),2),'0'),'.') }} cub</div></div>
             <div class="bg-white rounded-xl shadow p-4"><div class="text-xs text-gray-500">Disponible</div><div class="text-xl font-bold {{ $pintura->porAgotarse() ? 'text-red-600' : 'text-emerald-600' }}">{{ rtrim(rtrim(number_format($pintura->disponible(),2),'0'),'.') }} cub</div></div>
         </div>
 
-        {{-- Entrada de cubetas --}}
-        <div class="bg-white rounded-xl shadow p-6">
+        {{-- ENTRADA --}}
+        <div x-show="tab==='entrada'" x-cloak class="bg-white rounded-xl shadow p-6">
             <h3 class="flex items-center gap-2 text-sm font-bold uppercase text-azul-800 mb-3"><i data-lucide="plus-circle" class="size-4"></i> Registrar entrada de cubetas</h3>
             <form action="{{ route('pinturas.entrada', $pintura) }}" method="POST" class="grid md:grid-cols-5 gap-3 items-end">
                 @csrf
@@ -46,8 +54,8 @@
             @endif
         </div>
 
-        {{-- Gasto del día --}}
-        <div class="bg-white rounded-xl shadow p-6">
+        {{-- GASTO --}}
+        <div x-show="tab==='gasto'" x-cloak class="bg-white rounded-xl shadow p-6">
             <h3 class="flex items-center gap-2 text-sm font-bold uppercase text-azul-800 mb-4"><i data-lucide="minus-circle" class="size-4"></i> Registrar gasto del día</h3>
             <form action="{{ route('pinturas.gasto', $pintura) }}" method="POST" class="grid md:grid-cols-6 gap-3 items-end">
                 @csrf
@@ -62,8 +70,8 @@
             </form>
         </div>
 
-        {{-- Historial --}}
-        <div class="bg-white rounded-xl shadow p-6">
+        {{-- HISTORIAL --}}
+        <div x-show="tab==='historial'" x-cloak class="bg-white rounded-xl shadow p-6">
             <h3 class="flex items-center gap-2 text-sm font-bold uppercase text-azul-800 mb-3"><i data-lucide="history" class="size-4"></i> Gastos registrados</h3>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">

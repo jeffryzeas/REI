@@ -5,17 +5,36 @@ namespace App\Http\Controllers;
 use App\Models\Desecho;
 use App\Models\Personal;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Validation\ValidationException;
 
 class DesechoController extends Controller
 {
     public function index(Request $request)
     {
-        $desechos = Desecho::query()
-            ->when($request->mes, fn ($q) => $q->whereYear('fecha', substr($request->mes, 0, 4))->whereMonth('fecha', substr($request->mes, 5, 2)))
-            ->when($request->q, fn ($q) => $q->where(fn ($w) => $w->where('origen', 'like', '%' . $request->q . '%')->orWhere('tipo_residuo', 'like', '%' . $request->q . '%')->orWhere('quien_saco', 'like', '%' . $request->q . '%')))
-            ->orderByDesc('fecha')->orderByDesc('id')->paginate(20)->withQueryString();
-        $pesoTotal = (clone $desechos->getCollection())->sum('peso');
-        return view('desechos.index', compact('desechos', 'pesoTotal'));
+        [$desde, $hasta, $mesFiltro] = $this->rangoHistorial($request);
+        $request->validate([
+            'q'            => 'nullable|string|max:120',
+            'tipo_residuo' => 'nullable|string|max:255',
+        ]);
+
+        $query = $this->consultaFiltrada($request, $desde, $hasta);
+
+        // Los totales deben representar TODO el filtro, no solo la página visible.
+        $pesoTotal = (float) (clone $query)->sum('peso');
+        $totalRegistros = (clone $query)->count();
+
+        $desechos = $query->orderByDesc('fecha')->orderByDesc('id')
+            ->paginate(20)->withQueryString();
+
+        // Filtro histórico por tipos ya utilizados, sin crear catálogos ni migraciones.
+        $tiposResiduo = Desecho::query()
+            ->whereNotNull('tipo_residuo')->where('tipo_residuo', '<>', '')
+            ->distinct()->orderBy('tipo_residuo')->pluck('tipo_residuo');
+
+        return view('desechos.index', compact(
+            'desechos', 'pesoTotal', 'totalRegistros', 'desde', 'hasta', 'mesFiltro', 'tiposResiduo'
+        ));
     }
 
     public function create()
@@ -34,10 +53,9 @@ class DesechoController extends Controller
 
     public function edit(Desecho $desecho)
     {
-        return view('desechos.edit', [
-            'desecho'  => $desecho,
-            'personal' => Personal::where('activo', true)->orderBy('nombre')->get(),
-        ]);
+        $personal = Personal::where('activo', true)->orderBy('nombre')->get();
+
+        return view('desechos.edit', compact('desecho', 'personal'));
     }
 
     public function update(Request $request, Desecho $desecho)
@@ -53,16 +71,119 @@ class DesechoController extends Controller
         return redirect()->route('desechos.index')->with('ok', 'Desecho eliminado.');
     }
 
+    /** Informe PDF del historial filtrado de desechos (mPDF). */
+    public function pdf(Request $request)
+    {
+        [$desde, $hasta] = $this->rangoHistorial($request);
+        $request->validate([
+            'q'            => 'nullable|string|max:120',
+            'tipo_residuo' => 'nullable|string|max:255',
+        ]);
+
+        $desechos = $this->consultaFiltrada($request, $desde, $hasta)
+            ->orderBy('fecha')->orderBy('id')->get();
+
+        $pesoTotal = (float) $desechos->sum('peso');
+        $totalRegistros = $desechos->count();
+        $busqueda = trim((string) $request->input('q', ''));
+        $tipoResiduo = trim((string) $request->input('tipo_residuo', ''));
+
+        $mpdf = new \Mpdf\Mpdf([
+            'mode' => 'utf-8', 'format' => 'A4', 'default_font' => 'dejavusans',
+            'margin_top' => 14, 'margin_bottom' => 14, 'margin_left' => 11, 'margin_right' => 11,
+        ]);
+        $mpdf->SetTitle('Informe de desechos ' . $desde . ' a ' . $hasta);
+        $mpdf->WriteHTML(view('pdf.informe_desechos', compact(
+            'desechos', 'pesoTotal', 'totalRegistros', 'desde', 'hasta', 'busqueda', 'tipoResiduo'
+        ))->render());
+
+        $nombre = 'historial-desechos-' . $desde . '-a-' . $hasta . '.pdf';
+        return response($mpdf->Output($nombre, \Mpdf\Output\Destination::STRING_RETURN))
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'inline; filename="' . $nombre . '"');
+    }
+
     private function validar(Request $request): array
     {
-        return $request->validate([
+        $datos = $request->validate([
             'fecha'        => 'required|date',
-            'peso'         => 'nullable|numeric|min:0',
+            'peso'         => 'nullable|numeric|min:0.01|max:99999999.99',
             'origen'       => 'nullable|string|max:255',
             'tipo_estanon' => 'nullable|string|max:255',
-            'tipo_residuo' => 'nullable|string|max:255',
+            'tipo_residuo' => 'required|string|max:255',
             'quien_saco'   => 'nullable|string|max:255',
             'nota'         => 'nullable|string|max:255',
+        ], [
+            'peso.min' => 'El peso debe ser de al menos 0.01 kg cuando se indique.',
+            'tipo_residuo.required' => 'Debe indicar el tipo de residuo.',
         ]);
+
+        // Evita guardar textos con espacios accidentales al inicio/final.
+        foreach (['origen', 'tipo_estanon', 'tipo_residuo', 'quien_saco', 'nota'] as $campo) {
+            if (array_key_exists($campo, $datos) && is_string($datos[$campo])) {
+                $datos[$campo] = trim($datos[$campo]);
+                if ($datos[$campo] === '' && $campo !== 'tipo_residuo') {
+                    $datos[$campo] = null;
+                }
+            }
+        }
+
+        return $datos;
+    }
+
+    /**
+     * Acepta el filtro antiguo por mes y agrega rango de fechas.
+     * Si no se envía ningún filtro de fecha, se muestra el mes actual para
+     * evitar cargar un historial completo de miles de registros.
+     */
+    private function rangoHistorial(Request $request): array
+    {
+        $request->validate([
+            'mes'   => 'nullable|date_format:Y-m',
+            'desde' => 'nullable|date',
+            'hasta' => 'nullable|date',
+        ]);
+
+        if ($request->filled('desde') || $request->filled('hasta')) {
+            $desde = $request->filled('desde')
+                ? Carbon::parse($request->desde)->toDateString()
+                : Carbon::parse($request->hasta)->startOfMonth()->toDateString();
+            $hasta = $request->filled('hasta')
+                ? Carbon::parse($request->hasta)->toDateString()
+                : Carbon::parse($request->desde)->endOfMonth()->toDateString();
+            $mesFiltro = '';
+        } else {
+            $mesFiltro = $request->filled('mes') ? $request->mes : now()->format('Y-m');
+            $mes = Carbon::createFromFormat('Y-m', $mesFiltro);
+            $desde = $mes->copy()->startOfMonth()->toDateString();
+            $hasta = $mes->copy()->endOfMonth()->toDateString();
+        }
+
+        if ($desde > $hasta) {
+            throw ValidationException::withMessages([
+                'hasta' => 'La fecha final debe ser igual o posterior a la fecha inicial.',
+            ]);
+        }
+
+        return [$desde, $hasta, $mesFiltro];
+    }
+
+    private function consultaFiltrada(Request $request, string $desde, string $hasta)
+    {
+        $busqueda = trim((string) $request->input('q', ''));
+        $tipoResiduo = trim((string) $request->input('tipo_residuo', ''));
+
+        return Desecho::query()
+            ->whereBetween('fecha', [$desde, $hasta])
+            ->when($busqueda !== '', function ($q) use ($busqueda) {
+                $q->where(function ($w) use ($busqueda) {
+                    $w->where('origen', 'like', '%' . $busqueda . '%')
+                        ->orWhere('tipo_estanon', 'like', '%' . $busqueda . '%')
+                        ->orWhere('tipo_residuo', 'like', '%' . $busqueda . '%')
+                        ->orWhere('quien_saco', 'like', '%' . $busqueda . '%')
+                        ->orWhere('nota', 'like', '%' . $busqueda . '%');
+                });
+            })
+            ->when($tipoResiduo !== '', fn ($q) => $q->where('tipo_residuo', $tipoResiduo));
     }
 }

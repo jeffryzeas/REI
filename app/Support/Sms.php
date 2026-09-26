@@ -100,15 +100,13 @@ class Sms
         $l[] = '';
         $l[] = '📊 *Pichingas Lavadas (' . $fecha->format('d/m/Y') . ')*';
 
-        // Responsable(s) que lavaron ese día (para que el jefe sepa quién fue).
-        $quienes = PichingaMovimiento::whereDate('fecha', $f)->where('movimiento', 'lavada')
-            ->whereNotNull('responsable');
-        if ($responsable) {
-            $quienes->where('responsable', $responsable);
-        }
-        $quienes = $quienes->distinct()->orderBy('responsable')->pluck('responsable');
-        if ($quienes->isNotEmpty()) {
-            $l[] = '👤 *Responsable:* ' . $quienes->implode(', ');
+        // El nombre ya va en el título. Solo si NO se eligió uno y lavaron VARIOS, se listan.
+        if (! $responsable) {
+            $quienes = PichingaMovimiento::whereDate('fecha', $f)->where('movimiento', 'lavada')
+                ->whereNotNull('responsable')->distinct()->orderBy('responsable')->pluck('responsable');
+            if ($quienes->count() > 1) {
+                $l[] = '👤 *Responsables:* ' . $quienes->implode(', ');
+            }
         }
         $l[] = '';
 

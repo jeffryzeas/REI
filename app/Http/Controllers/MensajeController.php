@@ -16,7 +16,10 @@ class MensajeController extends Controller
         $fecha = $request->filled('fecha') ? Carbon::parse($request->fecha) : now();
 
         // Solventes activos (cada uno con su SMS de consumo)
-        $solventes = Solvente::where('estado', 'activo')->orderBy('nombre')->get();
+        // Activos + los finalizados ESE día (para que salgan una última vez con su saldo).
+        $solventes = Solvente::where(function ($q) use ($fecha) {
+            $q->where('estado', 'activo')->orWhereDate('fecha_finalizado', $fecha->format('Y-m-d'));
+        })->orderBy('nombre')->get();
 
         // Resumen del día (SMS maestro)
         $smsResumen = Sms::resumenDia($fecha);

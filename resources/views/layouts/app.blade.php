@@ -288,11 +288,75 @@
     }
     document.addEventListener('DOMContentLoaded', function(){ reiMarcarLlenos(document); });
 
+    // ===== PDF individual de Boletas: descarga sin cambiar de página =====
+    (function(){
+        let iframePdf = null;
+        let temporizadorPdf = null;
+
+        function limpiarGeneradorPdf(){
+            clearTimeout(temporizadorPdf);
+            temporizadorPdf = null;
+            if (iframePdf) {
+                iframePdf.remove();
+                iframePdf = null;
+            }
+        }
+
+        document.addEventListener('click', function(e){
+            const enlace = e.target.closest ? e.target.closest('[data-boleta-pdf]') : null;
+            if (!enlace) return;
+            e.preventDefault();
+
+            limpiarGeneradorPdf();
+            Swal.fire({
+                title: 'Generando PDF…',
+                text: 'Un momento por favor',
+                allowOutsideClick: false,
+                allowEscapeKey: false,
+                showConfirmButton: false,
+                didOpen: () => Swal.showLoading()
+            });
+
+            iframePdf = document.createElement('iframe');
+            iframePdf.src = enlace.href;
+            iframePdf.setAttribute('aria-hidden', 'true');
+            iframePdf.style.position = 'fixed';
+            iframePdf.style.width = '1px';
+            iframePdf.style.height = '1px';
+            iframePdf.style.opacity = '0';
+            iframePdf.style.pointerEvents = 'none';
+            iframePdf.style.border = '0';
+            iframePdf.style.left = '-9999px';
+            document.body.appendChild(iframePdf);
+
+            temporizadorPdf = setTimeout(function(){
+                limpiarGeneradorPdf();
+                Swal.fire({ icon:'warning', title:'No se pudo generar', text:'La generación del PDF tardó demasiado. Inténtalo nuevamente.', confirmButtonColor:'#0B3C74' });
+            }, 45000);
+        }, true);
+
+        window.addEventListener('message', function(e){
+            if (e.origin !== window.location.origin || !e.data || !e.data.type) return;
+            if (e.data.type === 'rei-boleta-pdf-ok') {
+                limpiarGeneradorPdf();
+                Swal.close();
+            }
+            if (e.data.type === 'rei-boleta-pdf-error') {
+                const mensaje = e.data.message || 'No se pudo generar el PDF.';
+                limpiarGeneradorPdf();
+                Swal.fire({ icon:'warning', title:'No se pudo generar', text:mensaje, confirmButtonColor:'#0B3C74' });
+            }
+        });
+    })();
+
     @if(session('ok'))
         Swal.fire({ icon:'success', title:'Listo', text:@json(session('ok')), confirmButtonColor:'#0B3C74' });
     @endif
     @if(session('error'))
         Swal.fire({ icon:'warning', title:'Atención', text:@json(session('error')), confirmButtonColor:'#0B3C74' });
+    @endif
+    @if($errors->any())
+        Swal.fire({ icon:'warning', title:'Revisá los datos', text:@json($errors->first()), confirmButtonColor:'#0B3C74' });
     @endif
 </script>
 @stack('scripts')

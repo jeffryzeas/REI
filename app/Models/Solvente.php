@@ -12,6 +12,7 @@ class Solvente extends Model
     protected $guarded = [];
     protected $casts = [
         'fecha_inicio'    => 'date',
+        'fecha_finalizado'=> 'date',
         'galones_total'   => 'decimal:2',
         'rinde_por_cubeta'=> 'decimal:2',
     ];
@@ -89,7 +90,12 @@ class Solvente extends Model
         $l[] = '📈 *Resumen:*';
         $l[] = '• *Total :* ' . $total . ' galones ';
         $l[] = '• *Total General Consumido:* ' . $total . ' galones 📉';
-        $l[] = '• *Disponibilidad Actual:* ' . $disp . ' galones ✅';
+        $l[] = '• *Disponibilidad Actual:* ' . $disp . ' galones ' . ($this->disponible() <= 0 ? '⛔' : '✅');
+
+        if ($this->estado === 'finalizado') {
+            $l[] = '';
+            $l[] = '🏁 *ESTAÑÓN FINALIZADO* — saldo ' . $disp . ' gal.';
+        }
 
         return implode("\n", $l);
     }

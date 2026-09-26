@@ -6,6 +6,9 @@ use App\Models\Insumo;
 use App\Models\InsumoMovimiento;
 use App\Models\Personal;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class InsumoController extends Controller
 {
@@ -13,7 +16,10 @@ class InsumoController extends Controller
     {
         $insumos = Insumo::query()
             ->when($request->categoria, fn ($q) => $q->where('categoria', $request->categoria))
-            ->when($request->q, fn ($q) => $q->where('nombre', 'like', '%' . $request->q . '%'))
+            ->when($request->q, function ($q) use ($request) {
+                $buscar = '%' . $request->q . '%';
+                $q->where(fn ($w) => $w->where('nombre', 'like', $buscar)->orWhere('codigo', 'like', $buscar));
+            })
             ->orderBy('categoria')->orderBy('nombre')->paginate(20)->withQueryString();
         return view('insumos.index', compact('insumos'));
     }
@@ -26,19 +32,35 @@ class InsumoController extends Controller
     public function store(Request $request)
     {
         $data = $this->validar($request);
+        $request->validate(['cantidad_inicial' => 'nullable|numeric|min:0']);
         $inicial = (float) ($request->input('cantidad_inicial', 0));
-        $insumo = Insumo::create($data);
-        if ($inicial > 0) {
-            $insumo->movimientos()->create(['fecha' => now(), 'tipo' => 'entrada', 'cantidad' => $inicial, 'nota' => 'Entrada inicial']);
-        }
+
+        $insumo = DB::transaction(function () use ($data, $inicial) {
+            $insumo = Insumo::create($data);
+            if ($inicial > 0) {
+                $insumo->movimientos()->create(['fecha' => now(), 'tipo' => 'entrada', 'cantidad' => $inicial, 'nota' => 'Entrada inicial']);
+            }
+            return $insumo;
+        });
+
         return redirect()->route('insumos.show', $insumo)->with('ok', 'Insumo registrado.');
     }
 
-    public function show(Insumo $insumo)
+    public function show(Insumo $insumo, Request $request)
     {
-        $insumo->load('movimientos');
+        [$desde, $hasta] = $this->rangoHistorial($request);
+        $request->validate(['tipo_historial' => 'nullable|in:todos,entrada,salida']);
+        $tipoHistorial = $request->input('tipo_historial', 'todos');
+
+        $base = $insumo->movimientos()->reorder()->whereBetween('fecha', [$desde, $hasta])
+            ->when($tipoHistorial !== 'todos', fn ($q) => $q->where('tipo', $tipoHistorial));
+
+        $entradasPeriodo = (float) (clone $base)->where('tipo', 'entrada')->sum('cantidad');
+        $salidasPeriodo = (float) (clone $base)->where('tipo', 'salida')->sum('cantidad');
+        $movimientos = $base->orderByDesc('fecha')->orderByDesc('id')->paginate(20)->withQueryString();
+
         $personal = Personal::where('activo', true)->orderBy('nombre')->get();
-        return view('insumos.show', compact('insumo', 'personal'));
+        return view('insumos.show', compact('insumo', 'personal', 'movimientos', 'desde', 'hasta', 'tipoHistorial', 'entradasPeriodo', 'salidasPeriodo'));
     }
 
     public function edit(Insumo $insumo)
@@ -64,19 +86,70 @@ class InsumoController extends Controller
         $data = $request->validate([
             'fecha'       => 'required|date',
             'tipo'        => 'required|in:entrada,salida',
-            'cantidad'    => 'required|numeric|min:0',
+            'cantidad'    => 'required|numeric|gt:0',
             'responsable' => 'nullable|string|max:255',
             'nota'        => 'nullable|string|max:255',
         ]);
-        $insumo->movimientos()->create($data);
+
+        DB::transaction(function () use ($insumo, $data) {
+            $actual = Insumo::whereKey($insumo->id)->lockForUpdate()->firstOrFail();
+            if ($data['tipo'] === 'salida') {
+                $stock = $actual->stock();
+                if ((float) $data['cantidad'] > $stock + 0.001) {
+                    throw ValidationException::withMessages([
+                        'cantidad' => 'No hay suficiente stock. Disponible: ' . $this->numero($stock) . ' ' . $actual->unidad . '.',
+                    ]);
+                }
+            }
+            $actual->movimientos()->create($data);
+        });
+
         return back()->with('ok', 'Movimiento registrado.');
     }
 
     public function borrarMovimiento(Insumo $insumo, InsumoMovimiento $movimiento)
     {
         abort_unless(auth()->user()->esAdmin(), 403, 'Solo el administrador puede eliminar.');
-        $movimiento->delete();
+        abort_unless((int) $movimiento->insumo_id === (int) $insumo->id, 404);
+
+        DB::transaction(function () use ($insumo, $movimiento) {
+            $actual = Insumo::whereKey($insumo->id)->lockForUpdate()->firstOrFail();
+            $mov = InsumoMovimiento::whereKey($movimiento->id)->lockForUpdate()->firstOrFail();
+
+            if ($mov->tipo === 'entrada') {
+                $stockResultante = $actual->stock() - (float) $mov->cantidad;
+                if ($stockResultante < -0.001) {
+                    throw ValidationException::withMessages([
+                        'movimiento' => 'No se puede eliminar esta entrada porque dejaría el stock negativo. Stock actual: ' . $this->numero($actual->stock()) . ' ' . $actual->unidad . '.',
+                    ]);
+                }
+            }
+            $mov->delete();
+        });
+
         return back()->with('ok', 'Movimiento eliminado.');
+    }
+
+    /** Informe PDF del historial filtrado (mPDF). */
+    public function pdf(Insumo $insumo, Request $request)
+    {
+        [$desde, $hasta] = $this->rangoHistorial($request);
+        $request->validate(['tipo_historial' => 'nullable|in:todos,entrada,salida']);
+        $tipoHistorial = $request->input('tipo_historial', 'todos');
+
+        $movimientos = $insumo->movimientos()->reorder()->whereBetween('fecha', [$desde, $hasta])
+            ->when($tipoHistorial !== 'todos', fn ($q) => $q->where('tipo', $tipoHistorial))
+            ->orderBy('fecha')->orderBy('id')->get();
+
+        $mpdf = new \Mpdf\Mpdf([
+            'mode' => 'utf-8', 'format' => 'A4', 'default_font' => 'dejavusans',
+            'margin_top' => 14, 'margin_bottom' => 14, 'margin_left' => 12, 'margin_right' => 12,
+        ]);
+        $mpdf->WriteHTML(view('pdf.informe_insumo', compact('insumo', 'movimientos', 'desde', 'hasta', 'tipoHistorial'))->render());
+        $nombre = 'historial-insumo-' . $insumo->id . '-' . $desde . '-a-' . $hasta . '.pdf';
+        return response($mpdf->Output($nombre, \Mpdf\Output\Destination::STRING_RETURN))
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'inline; filename="' . $nombre . '"');
     }
 
     private function validar(Request $request): array
@@ -88,5 +161,31 @@ class InsumoController extends Controller
             'unidad'        => 'required|string|max:20',
             'alerta_minima' => 'required|numeric|min:0',
         ]);
+    }
+
+    private function rangoHistorial(Request $request): array
+    {
+        $request->validate([
+            'mes'   => 'nullable|date_format:Y-m',
+            'desde' => 'nullable|date',
+            'hasta' => 'nullable|date',
+        ]);
+
+        if ($request->filled('mes') && ! $request->filled('desde') && ! $request->filled('hasta')) {
+            $mes = Carbon::createFromFormat('Y-m', $request->mes);
+            return [$mes->copy()->startOfMonth()->toDateString(), $mes->copy()->endOfMonth()->toDateString()];
+        }
+
+        $desde = $request->filled('desde') ? Carbon::parse($request->desde)->toDateString() : now()->startOfMonth()->toDateString();
+        $hasta = $request->filled('hasta') ? Carbon::parse($request->hasta)->toDateString() : now()->endOfMonth()->toDateString();
+        if ($desde > $hasta) {
+            throw ValidationException::withMessages(['hasta' => 'La fecha final debe ser igual o posterior a la fecha inicial.']);
+        }
+        return [$desde, $hasta];
+    }
+
+    private function numero(float $valor): string
+    {
+        return rtrim(rtrim(number_format($valor, 2, '.', ''), '0'), '.');
     }
 }

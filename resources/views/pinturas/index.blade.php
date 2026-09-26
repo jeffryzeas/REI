@@ -8,7 +8,6 @@
     <div class="bg-white rounded-xl shadow p-6">
         <form method="GET" class="flex flex-wrap items-center gap-2 mb-4">
             <div class="relative flex-1 min-w-[200px]"><i data-lucide="search" class="absolute left-3 top-2.5 size-4 text-gray-400"></i><input type="text" name="q" value="{{ request('q') }}" placeholder="Buscar pintura..." class="w-full rounded-lg border-gray-300 pl-9 text-sm focus:border-azul-600 focus:ring-azul-600"></div>
-            <select name="estado" class="rounded-lg border-gray-300 text-sm focus:border-azul-600 focus:ring-azul-600"><option value="">Todas</option><option value="activo" @selected(request('estado')==='activo')>Activas</option><option value="finalizado" @selected(request('estado')==='finalizado')>Finalizadas</option></select>
             <button class="inline-flex items-center gap-2 bg-azul-800 hover:bg-oro-500 text-white text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="search" class="size-4"></i> Buscar</button>
         </form>
         <div class="overflow-x-auto">

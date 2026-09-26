@@ -87,6 +87,9 @@ Route::middleware('auth')->group(function () {
 
     // Modulos operativos (protegidos por permiso)
     Route::get('boletas-reporte', [BoletaController::class, 'reporte'])->name('boletas.reporte')->middleware(CheckModule::class . ':boletas');
+    Route::get('boletas-reporte/pdf', [BoletaController::class, 'reportePdf'])->name('boletas.reportePdf')->middleware(CheckModule::class . ':boletas');
+    Route::get('boletas/{boleta}/pdf', [BoletaController::class, 'pdf'])->name('boletas.pdf')->middleware(CheckModule::class . ':boletas');
+    Route::post('boletas/{boleta}/pdf-imagen', [BoletaController::class, 'pdfImagen'])->name('boletas.pdfImagen')->middleware(CheckModule::class . ':boletas');
     Route::resource('boletas', BoletaController::class)->middleware(CheckModule::class . ':boletas');
     // Documentos que SOLO nacen del Despacho (no se crean manualmente).
     Route::resource('ordenes', OrdenTrabajoController::class)->parameters(['ordenes' => 'orden'])->except(['create', 'store'])->middleware(CheckModule::class . ':ordenes');
@@ -108,21 +111,24 @@ Route::middleware('auth')->group(function () {
     Route::post('solventes/{solvente}/consumo', [SolventeController::class, 'consumo'])->name('solventes.consumo')->middleware(CheckModule::class . ':solventes');
     Route::delete('solventes/{solvente}/consumo/{consumo}', [SolventeController::class, 'borrarConsumo'])->name('solventes.consumo.borrar')->middleware(CheckModule::class . ':solventes');
     Route::post('solventes/{solvente}/finalizar', [SolventeController::class, 'finalizar'])->name('solventes.finalizar')->middleware(CheckModule::class . ':solventes');
+    Route::get('solventes/{solvente}/pdf', [SolventeController::class, 'pdf'])->name('solventes.pdf')->middleware(CheckModule::class . ':solventes');
 
     // Inventario · Pintura
     Route::resource('pinturas', PinturaController::class)->middleware(CheckModule::class . ':pinturas');
     Route::post('pinturas/{pintura}/entrada', [PinturaController::class, 'agregarEntrada'])->name('pinturas.entrada')->middleware(CheckModule::class . ':pinturas');
     Route::post('pinturas/{pintura}/gasto', [PinturaController::class, 'gasto'])->name('pinturas.gasto')->middleware(CheckModule::class . ':pinturas');
+    Route::get('pinturas/{pintura}/pdf', [PinturaController::class, 'pdf'])->name('pinturas.pdf')->middleware(CheckModule::class . ':pinturas');
     Route::delete('pinturas/{pintura}/gasto/{gasto}', [PinturaController::class, 'borrarGasto'])->name('pinturas.gasto.borrar')->middleware(CheckModule::class . ':pinturas');
-    Route::post('pinturas/{pintura}/finalizar', [PinturaController::class, 'finalizar'])->name('pinturas.finalizar')->middleware(CheckModule::class . ':pinturas');
 
     // Inventario · Insumos (trapos, fibra, alambrina, esponja, otros)
     Route::resource('insumos', InsumoController::class)->middleware(CheckModule::class . ':insumos');
     Route::post('insumos/{insumo}/movimiento', [InsumoController::class, 'movimiento'])->name('insumos.movimiento')->middleware(CheckModule::class . ':insumos');
     Route::delete('insumos/{insumo}/movimiento/{movimiento}', [InsumoController::class, 'borrarMovimiento'])->name('insumos.movimiento.borrar')->middleware(CheckModule::class . ':insumos');
+    Route::get('insumos/{insumo}/pdf', [InsumoController::class, 'pdf'])->name('insumos.pdf')->middleware(CheckModule::class . ':insumos');
 
     // Desechos de envases
-    Route::resource('desechos', DesechoController::class)->middleware(CheckModule::class . ':desechos');
+    Route::get('desechos/informe/pdf', [DesechoController::class, 'pdf'])->name('desechos.pdf')->middleware(CheckModule::class . ':desechos');
+    Route::resource('desechos', DesechoController::class)->except(['show'])->middleware(CheckModule::class . ':desechos');
 
     // Lavado de pichingas
     Route::get('pichingas', [PichingaController::class, 'index'])->name('pichingas.index')->middleware(CheckModule::class . ':pichingas');
@@ -136,6 +142,7 @@ Route::middleware('auth')->group(function () {
 
     // Reportes (solo vista en pantalla)
     Route::get('reportes', [ReporteController::class, 'index'])->name('reportes.index')->middleware(CheckModule::class . ':reportes');
+    Route::get('reportes/pdf', [ReporteController::class, 'pdf'])->name('reportes.pdf')->middleware(CheckModule::class . ':reportes');
 
     // Resumen del día (SMS maestro)
     Route::get('resumen-dia', [ResumenController::class, 'index'])->name('resumen.dia')->middleware(CheckModule::class . ':resumen');

@@ -6,17 +6,58 @@ use App\Models\Solvente;
 use App\Models\SolventeConsumo;
 use App\Models\Personal;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class SolventeController extends Controller
 {
     public function index(Request $request)
     {
+        $request->validate([
+            'estado'      => 'nullable|in:activo,finalizado,todos',
+            'tipo'        => 'nullable|in:thinner,varsol',
+            'fecha_desde' => 'nullable|date',
+            'fecha_hasta' => 'nullable|date',
+        ]);
+
+        $estado = $request->input('estado') ?: 'activo';
+        $desde = $request->input('fecha_desde');
+        $hasta = $request->input('fecha_hasta');
+        $this->validarOrdenFechas($desde, $hasta, 'fecha_desde', 'fecha_hasta');
+
         $solventes = Solvente::query()
             ->when($request->tipo, fn ($q) => $q->where('tipo', $request->tipo))
-            ->when($request->estado, fn ($q) => $q->where('estado', $request->estado))
-            ->when($request->q, fn ($q) => $q->where('nombre', 'like', '%' . $request->q . '%'))
-            ->orderByDesc('id')->paginate(15)->withQueryString();
-        return view('solventes.index', compact('solventes'));
+            ->when($estado !== 'todos', fn ($q) => $q->where('estado', $estado))
+            ->when($request->q, function ($q) use ($request) {
+                $buscar = '%' . $request->q . '%';
+                $q->where(fn ($w) => $w->where('nombre', 'like', $buscar)->orWhere('codigo', 'like', $buscar));
+            })
+            ->when($desde || $hasta, function ($q) use ($estado, $desde, $hasta) {
+                if ($estado === 'finalizado') {
+                    $this->aplicarRangoFecha($q, 'fecha_finalizado', $desde, $hasta);
+                    return;
+                }
+                if ($estado === 'activo') {
+                    $this->aplicarRangoFecha($q, 'fecha_inicio', $desde, $hasta);
+                    return;
+                }
+
+                $q->where(function ($w) use ($desde, $hasta) {
+                    $w->where(function ($a) use ($desde, $hasta) {
+                        $a->where('estado', 'activo');
+                        $this->aplicarRangoFecha($a, 'fecha_inicio', $desde, $hasta);
+                    })->orWhere(function ($f) use ($desde, $hasta) {
+                        $f->where('estado', 'finalizado');
+                        $this->aplicarRangoFecha($f, 'fecha_finalizado', $desde, $hasta);
+                    });
+                });
+            })
+            ->orderByDesc('id')
+            ->paginate(15)
+            ->withQueryString();
+
+        return view('solventes.index', compact('solventes', 'estado', 'desde', 'hasta'));
     }
 
     public function create()
@@ -37,11 +78,17 @@ class SolventeController extends Controller
         return redirect()->route('solventes.index')->with('ok', 'Solvente registrado.');
     }
 
-    public function show(Solvente $solvente)
+    public function show(Solvente $solvente, Request $request)
     {
-        $solvente->load('consumos');
+        [$desde, $hasta] = $this->rangoHistorial($request);
+
+        $base = $solvente->consumos()->reorder()->whereBetween('fecha', [$desde, $hasta]);
+        $totalPeriodo = (float) (clone $base)->sum('galones');
+        $consumos = $base->orderByDesc('fecha')->orderByDesc('id')
+            ->paginate(20)->withQueryString();
+
         $personal = Personal::where('activo', true)->orderBy('nombre')->get();
-        return view('solventes.show', compact('solvente', 'personal'));
+        return view('solventes.show', compact('solvente', 'personal', 'consumos', 'desde', 'hasta', 'totalPeriodo'));
     }
 
     public function edit(Solvente $solvente)
@@ -54,7 +101,19 @@ class SolventeController extends Controller
 
     public function update(Request $request, Solvente $solvente)
     {
-        $solvente->update($this->validar($request));
+        $data = $this->validar($request);
+
+        DB::transaction(function () use ($solvente, $data) {
+            $actual = Solvente::whereKey($solvente->id)->lockForUpdate()->firstOrFail();
+            $consumido = (float) $actual->consumos()->sum('galones');
+            if ((float) $data['galones_total'] + 0.001 < $consumido) {
+                throw ValidationException::withMessages([
+                    'galones_total' => 'El total no puede ser menor que lo ya consumido (' . $this->numero($consumido) . ' gal).',
+                ]);
+            }
+            $actual->update($data);
+        });
+
         return redirect()->route('solventes.show', $solvente)->with('ok', 'Solvente actualizado.');
     }
 
@@ -65,40 +124,85 @@ class SolventeController extends Controller
         return redirect()->route('solventes.index')->with('ok', 'Solvente eliminado.');
     }
 
-    /** Registrar un consumo (retiro) diario. */
+    /** Registrar un consumo (retiro) diario sin permitir stock negativo. */
     public function consumo(Request $request, Solvente $solvente)
     {
         $data = $request->validate([
-            'fecha'            => 'required|date',
-            'persona'          => 'nullable|string|max:255',
-            'galones'          => 'required|numeric|min:0',
-            'estanones_lavados'=> 'nullable|integer|min:0',
-            'revisados'        => 'nullable|integer|min:0',
-            'pendientes'       => 'nullable|integer|min:0',
-            'nota'             => 'nullable|string|max:255',
+            'fecha'             => 'required|date',
+            'persona'           => 'nullable|string|max:255',
+            'galones'           => 'required|numeric|gt:0',
+            'estanones_lavados' => 'nullable|integer|min:0',
+            'revisados'         => 'nullable|integer|min:0',
+            'pendientes'        => 'nullable|integer|min:0',
+            'nota'              => 'nullable|string|max:255',
         ]);
         $data['uso_vario'] = $request->boolean('uso_vario');
-        // Si es de pintar o uso vario, no se piden detalles de lavado.
-        if ($solvente->proposito !== 'lavar' || $data['uso_vario']) {
-            $data['estanones_lavados'] = null;
-            $data['revisados'] = null;
-            $data['pendientes'] = null;
-        }
-        $solvente->consumos()->create($data);
+
+        DB::transaction(function () use ($solvente, $data) {
+            $actual = Solvente::whereKey($solvente->id)->lockForUpdate()->firstOrFail();
+
+            if ($actual->estado !== 'activo') {
+                throw ValidationException::withMessages([
+                    'galones' => 'Este solvente está finalizado. Reábralo antes de registrar un retiro.',
+                ]);
+            }
+
+            $disponible = $actual->disponible();
+            if ((float) $data['galones'] > $disponible + 0.001) {
+                throw ValidationException::withMessages([
+                    'galones' => 'No hay suficiente solvente. Disponible: ' . $this->numero($disponible) . ' gal.',
+                ]);
+            }
+
+            $guardar = $data;
+            if ($actual->proposito !== 'lavar' || $guardar['uso_vario']) {
+                $guardar['estanones_lavados'] = null;
+                $guardar['revisados'] = null;
+                $guardar['pendientes'] = null;
+            }
+            $actual->consumos()->create($guardar);
+        });
+
         return back()->with('ok', 'Retiro registrado.');
     }
 
     public function borrarConsumo(Solvente $solvente, SolventeConsumo $consumo)
     {
         abort_unless(auth()->user()->esAdmin(), 403, 'Solo el administrador puede eliminar.');
+        abort_unless((int) $consumo->solvente_id === (int) $solvente->id, 404);
         $consumo->delete();
         return back()->with('ok', 'Retiro eliminado.');
     }
 
     public function finalizar(Solvente $solvente)
     {
-        $solvente->update(['estado' => $solvente->estado === 'finalizado' ? 'activo' : 'finalizado']);
+        DB::transaction(function () use ($solvente) {
+            $actual = Solvente::whereKey($solvente->id)->lockForUpdate()->firstOrFail();
+            if ($actual->estado === 'finalizado') {
+                $actual->update(['estado' => 'activo', 'fecha_finalizado' => null]);
+            } else {
+                $actual->update(['estado' => 'finalizado', 'fecha_finalizado' => now()]);
+            }
+        });
         return back()->with('ok', 'Estado actualizado.');
+    }
+
+    /** Informe PDF del historial filtrado (mPDF). */
+    public function pdf(Solvente $solvente, Request $request)
+    {
+        [$desde, $hasta] = $this->rangoHistorial($request);
+        $consumos = $solvente->consumos()->reorder()->whereBetween('fecha', [$desde, $hasta])
+            ->orderBy('fecha')->orderBy('id')->get();
+
+        $mpdf = new \Mpdf\Mpdf([
+            'mode' => 'utf-8', 'format' => 'A4', 'default_font' => 'dejavusans',
+            'margin_top' => 14, 'margin_bottom' => 14, 'margin_left' => 12, 'margin_right' => 12,
+        ]);
+        $mpdf->WriteHTML(view('pdf.informe_solvente', compact('solvente', 'consumos', 'desde', 'hasta'))->render());
+        $nombre = 'historial-solvente-' . $solvente->id . '-' . $desde . '-a-' . $hasta . '.pdf';
+        return response($mpdf->Output($nombre, \Mpdf\Output\Destination::STRING_RETURN))
+            ->header('Content-Type', 'application/pdf')
+            ->header('Content-Disposition', 'inline; filename="' . $nombre . '"');
     }
 
     private function validar(Request $request): array
@@ -113,5 +217,48 @@ class SolventeController extends Controller
             'rinde_por_cubeta' => 'nullable|numeric|min:0',
             'fecha_inicio'     => 'nullable|date',
         ]);
+    }
+
+    private function rangoHistorial(Request $request): array
+    {
+        $request->validate([
+            'mes'   => 'nullable|date_format:Y-m',
+            'desde' => 'nullable|date',
+            'hasta' => 'nullable|date',
+        ]);
+
+        if ($request->filled('mes') && ! $request->filled('desde') && ! $request->filled('hasta')) {
+            $mes = Carbon::createFromFormat('Y-m', $request->mes);
+            return [$mes->copy()->startOfMonth()->toDateString(), $mes->copy()->endOfMonth()->toDateString()];
+        }
+
+        $desde = $request->filled('desde') ? Carbon::parse($request->desde)->toDateString() : now()->startOfMonth()->toDateString();
+        $hasta = $request->filled('hasta') ? Carbon::parse($request->hasta)->toDateString() : now()->endOfMonth()->toDateString();
+        $this->validarOrdenFechas($desde, $hasta, 'desde', 'hasta');
+        return [$desde, $hasta];
+    }
+
+    private function validarOrdenFechas(?string $desde, ?string $hasta, string $campoDesde, string $campoHasta): void
+    {
+        if ($desde && $hasta && $desde > $hasta) {
+            throw ValidationException::withMessages([
+                $campoHasta => 'La fecha final debe ser igual o posterior a la fecha inicial.',
+            ]);
+        }
+    }
+
+    private function aplicarRangoFecha($query, string $campo, ?string $desde, ?string $hasta): void
+    {
+        if ($desde) {
+            $query->whereDate($campo, '>=', $desde);
+        }
+        if ($hasta) {
+            $query->whereDate($campo, '<=', $hasta);
+        }
+    }
+
+    private function numero(float $valor): string
+    {
+        return rtrim(rtrim(number_format($valor, 2, '.', ''), '0'), '.');
     }
 }

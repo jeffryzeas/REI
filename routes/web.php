@@ -16,6 +16,7 @@ use App\Http\Controllers\ProveedorController;
 use App\Http\Controllers\ReporteController;
 use App\Http\Controllers\DesechoController;
 use App\Http\Controllers\InsumoController;
+use App\Http\Controllers\InformeEstanonController;
 use App\Http\Controllers\MensajeController;
 use App\Http\Controllers\PichingaController;
 use App\Http\Controllers\PinturaController;
@@ -91,6 +92,16 @@ Route::middleware('auth')->group(function () {
     Route::get('boletas/{boleta}/pdf', [BoletaController::class, 'pdf'])->name('boletas.pdf')->middleware(CheckModule::class . ':boletas');
     Route::post('boletas/{boleta}/pdf-imagen', [BoletaController::class, 'pdfImagen'])->name('boletas.pdfImagen')->middleware(CheckModule::class . ':boletas');
     Route::resource('boletas', BoletaController::class)->middleware(CheckModule::class . ':boletas');
+
+    // Informe mensual de estañones · solo recolecciones de proveedores
+    Route::get('informes-estanones', [InformeEstanonController::class, 'index'])->name('informes-estanones.index')->middleware(CheckModule::class . ':informes_estanones');
+    Route::post('informes-estanones', [InformeEstanonController::class, 'store'])->name('informes-estanones.store')->middleware(CheckModule::class . ':informes_estanones');
+    Route::get('informes-estanones/{informe}', [InformeEstanonController::class, 'show'])->name('informes-estanones.show')->middleware(CheckModule::class . ':informes_estanones');
+    Route::post('informes-estanones/{informe}/sincronizar', [InformeEstanonController::class, 'sincronizar'])->name('informes-estanones.sincronizar')->middleware(CheckModule::class . ':informes_estanones');
+    Route::put('informes-estanones/{informe}/firmas', [InformeEstanonController::class, 'updateFirmas'])->name('informes-estanones.firmas')->middleware(CheckModule::class . ':informes_estanones');
+    Route::put('informes-estanones/{informe}/comentarios', [InformeEstanonController::class, 'updateComentariosIndividuales'])->name('informes-estanones.comentarios')->middleware(CheckModule::class . ':informes_estanones');
+    Route::post('informes-estanones/{informe}/comentario-masivo', [InformeEstanonController::class, 'aplicarComentario'])->name('informes-estanones.comentario-masivo')->middleware(CheckModule::class . ':informes_estanones');
+    Route::get('informes-estanones/{informe}/pdf', [InformeEstanonController::class, 'pdf'])->name('informes-estanones.pdf')->middleware(CheckModule::class . ':informes_estanones');
     // Documentos que SOLO nacen del Despacho (no se crean manualmente).
     Route::resource('ordenes', OrdenTrabajoController::class)->parameters(['ordenes' => 'orden'])->except(['create', 'store'])->middleware(CheckModule::class . ':ordenes');
     Route::get('despachos-exportar', [DespachoController::class, 'exportar'])->name('despachos.exportar')->middleware(CheckModule::class . ':despachos');
@@ -132,8 +143,11 @@ Route::middleware('auth')->group(function () {
 
     // Lavado de pichingas
     Route::get('pichingas', [PichingaController::class, 'index'])->name('pichingas.index')->middleware(CheckModule::class . ':pichingas');
+    Route::get('pichingas-historial', [PichingaController::class, 'historial'])->name('pichingas.historial')->middleware(CheckModule::class . ':pichingas');
+    Route::get('pichingas-historial/pdf', [PichingaController::class, 'pdf'])->name('pichingas.pdf')->middleware(CheckModule::class . ':pichingas');
     Route::post('pichingas', [PichingaController::class, 'store'])->name('pichingas.store')->middleware(CheckModule::class . ':pichingas');
     Route::post('pichingas-tipo', [PichingaController::class, 'agregarTipo'])->name('pichingas.tipo')->middleware(CheckModule::class . ':pichingas');
+    Route::patch('pichingas-tipo/{tipo}/estado', [PichingaController::class, 'estadoTipo'])->name('pichingas.tipo.estado')->middleware(CheckModule::class . ':pichingas');
     Route::delete('pichingas-tipo/{tipo}', [PichingaController::class, 'borrarTipo'])->name('pichingas.tipo.borrar')->middleware(CheckModule::class . ':pichingas');
     Route::delete('pichingas/{pichinga}', [PichingaController::class, 'destroy'])->name('pichingas.destroy')->middleware(CheckModule::class . ':pichingas');
 

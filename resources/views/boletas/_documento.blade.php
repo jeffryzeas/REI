@@ -72,7 +72,9 @@
     .boleta-det .n { width:4%; text-align:center; color:#315d96; font-weight:700; }
     .boleta-det .detalle { width:37%; }
     .boleta-det .cant { width:7.5%; text-align:center; }
-    .boleta-det .marca { width:11%; text-align:center; font-size:13px; font-weight:700; color:#173f78; }
+    .boleta-det .marca { width:11%; text-align:center; }
+    .boleta-det td.marca { font-size:13px; font-weight:700; color:#173f78; }
+    .boleta-det th.marca { font-size:8px; letter-spacing:0; }
     .boleta-det .peso { width:10%; text-align:center; }
     .boleta-det .otro { width:19.5%; white-space:normal; overflow-wrap:anywhere; }
 

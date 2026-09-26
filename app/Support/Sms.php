@@ -137,7 +137,7 @@ class Sms
         }
 
         $l[] = '';
-        $l[] = '🧮 *Total de pichingas lavadas:* ' . $total . ' unidades';
+        $l[] = '🧮 *Total disponible en inventario:* ' . $total . ' unidades';
 
         return implode("\n", $l);
     }

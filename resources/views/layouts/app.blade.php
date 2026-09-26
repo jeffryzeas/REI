@@ -101,6 +101,7 @@
     $todos = [
         ['label'=>'Panel',              'icon'=>'layout-dashboard', 'url'=>route('dashboard'),          'active'=>request()->routeIs('dashboard'),   'perm'=>null],
         ['label'=>'Boletas',            'icon'=>'file-text',        'url'=>route('boletas.index'),      'active'=>request()->routeIs('boletas.*'),    'perm'=>'boletas'],
+        ['label'=>'Informe Estañones',   'icon'=>'file-spreadsheet', 'url'=>route('informes-estanones.index'), 'active'=>request()->routeIs('informes-estanones.*'), 'perm'=>'informes_estanones'],
         ['label'=>'Órdenes de Trabajo', 'icon'=>'clipboard-list',   'url'=>route('ordenes.index'),      'active'=>request()->routeIs('ordenes.*'),    'perm'=>'ordenes'],
         ['label'=>'Despachos',          'icon'=>'truck',            'url'=>route('despachos.index'),    'active'=>request()->routeIs('despachos.*'),  'perm'=>'despachos'],
         ['label'=>'Certificados',       'icon'=>'award',            'url'=>route('certificados.index'), 'active'=>request()->routeIs('certificados.*'),'perm'=>'certificados'],

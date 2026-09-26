@@ -38,6 +38,7 @@ class User extends Authenticatable
     /** Módulos que un admin puede otorgar a un usuario. */
     public const MODULOS = [
         'boletas'      => 'Boletas de Requisición',
+        'informes_estanones' => 'Informe de Estañones',
         'ordenes'      => 'Órdenes de Trabajo',
         'despachos'    => 'Registros de Despacho',
         'certificados' => 'Certificados',

@@ -80,3 +80,9 @@
 
 - Se corrigió la boleta para que el campo visible vuelva a ser **Nombre** (no Proveedor), con selección desde Cliente o Proveedor en el formulario.
 - Se ajustó nuevamente el diseño superior de la boleta para acercarlo más al talonario físico: cabecera, lema, ubicación de BOLETA/N° y rótulo de RECICLAJE DE ESTAÑONES.
+
+- Informe Estañones simplificado: una sola firma **Autorizado por**, proveedor únicamente como columna de la tabla y código mostrado una sola vez en la cabecera.
+
+- Membrete del Informe de Estañones corregido: nombre de la empresa y `Página X de Y` ahora aparecen en la cabecera superior de cada hoja; se eliminó esa información del pie.
+
+- Membrete de Informe Estañones ajustado: el nombre de la empresa es ahora el título principal superior; la numeración de página queda únicamente en el pie.

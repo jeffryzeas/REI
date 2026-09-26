@@ -120,9 +120,9 @@ class BoletaController extends Controller
             abort(422, 'La captura de la boleta está vacía o incompleta.');
         }
 
-        // A4 vertical en puntos PDF.
-        $pageW = 595.2756;
-        $pageH = 841.8898;
+        // Carta (Letter) vertical en puntos PDF (8.5 x 11 pulgadas).
+        $pageW = 612.0;
+        $pageH = 792.0;
         $margin = 14.1732; // 5 mm
         $usableW = $pageW - ($margin * 2);
         $usableH = $pageH - ($margin * 2);
@@ -167,7 +167,8 @@ class BoletaController extends Controller
             );
 
             if ($paginas === 1) {
-                $y = ($pageH - $drawH) / 2;
+                // Pegado arriba de la hoja.
+                $y = $pageH - $margin - $drawH;
             } else {
                 $y = $topY + ($i * $usableH);
             }
@@ -261,6 +262,8 @@ class BoletaController extends Controller
         $data = [
             'numero' => trim((string) $request->numero),
             'nombre' => $nombreBoleta,
+            'nombre_tipo' => $request->input('nombre_tipo'),
+            'nombre_referencia_id' => (int) $request->input('nombre_id'),
             'direccion' => $this->textoDetalle($request->direccion) ?? $direccionBoleta,
             'fecha' => $request->fecha,
             'responsable' => $this->textoDetalle($request->responsable),
@@ -391,10 +394,18 @@ class BoletaController extends Controller
         $personal = Personal::query()->orderByDesc('activo')->orderBy('nombre')->get(['id','nombre','cedula','activo']);
         $clientes = Cliente::query()->orderByDesc('activo')->orderBy('nombre')->get(['id','nombre','contacto','activo']);
 
-        $proveedorSeleccionado = $proveedores->firstWhere('nombre', $boleta->nombre)?->id;
-        $clienteSeleccionado = $clientes->firstWhere('nombre', $boleta->nombre)?->id;
-        if (! $clienteSeleccionado) {
-            $clienteSeleccionado = $clientes->first(fn ($c) => ($c->contacto ?: $c->nombre) === $boleta->nombre)?->id;
+        $proveedorSeleccionado = null;
+        $clienteSeleccionado = null;
+        if ($boleta->exists && $boleta->nombre_tipo === 'proveedor' && $boleta->nombre_referencia_id) {
+            $proveedorSeleccionado = $boleta->nombre_referencia_id;
+        } elseif ($boleta->exists && $boleta->nombre_tipo === 'cliente' && $boleta->nombre_referencia_id) {
+            $clienteSeleccionado = $boleta->nombre_referencia_id;
+        } else {
+            $proveedorSeleccionado = $proveedores->firstWhere('nombre', $boleta->nombre)?->id;
+            $clienteSeleccionado = $clientes->firstWhere('nombre', $boleta->nombre)?->id;
+            if (! $clienteSeleccionado) {
+                $clienteSeleccionado = $clientes->first(fn ($c) => ($c->contacto ?: $c->nombre) === $boleta->nombre)?->id;
+            }
         }
         $nombreTipo = $proveedorSeleccionado ? 'proveedor' : 'cliente';
         $nombreIdSeleccionado = $proveedorSeleccionado ?: $clienteSeleccionado;
@@ -499,4 +510,6 @@ class BoletaController extends Controller
             })
             ->when($request->filled('proveedor'), fn ($qy) => $qy->where('nombre', $request->proveedor));
     }
+
 }
+

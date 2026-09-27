@@ -194,7 +194,10 @@ async function generarBoletaPdf() {
         const url = URL.createObjectURL(pdf);
         const enlace = document.createElement('a');
         enlace.href = url;
-        enlace.download = 'boleta-{{ preg_replace('/[^A-Za-z0-9_-]/', '-', $boleta->numero) }}.pdf';
+        const ahora = new Date();
+        const z = (n,l=2) => String(n).padStart(l,'0');
+        const sello = `${ahora.getFullYear()}${z(ahora.getMonth()+1)}${z(ahora.getDate())}-${z(ahora.getHours())}${z(ahora.getMinutes())}${z(ahora.getSeconds())}-${z(ahora.getMilliseconds(),3)}`;
+        enlace.download = 'boleta-{{ preg_replace('/[^A-Za-z0-9_-]/', '-', $boleta->numero) }}-' + sello + '.pdf';
         enlace.style.display = 'none';
         document.body.appendChild(enlace);
         enlace.click();

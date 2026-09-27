@@ -7,6 +7,14 @@ window.html2pdf = html2pdf;
  * Los diseños del sistema miden 816x1056 px, equivalentes a Carta a 96 DPI.
  * 816 * 3.125 = 2550 y 1056 * 3.125 = 3300 px (aprox. 300 DPI).
  */
+function reiNombreDescargaUnico(filename) {
+    const ahora = new Date();
+    const p = (n, l = 2) => String(n).padStart(l, '0');
+    const sello = `${ahora.getFullYear()}${p(ahora.getMonth()+1)}${p(ahora.getDate())}-${p(ahora.getHours())}${p(ahora.getMinutes())}${p(ahora.getSeconds())}-${p(ahora.getMilliseconds(),3)}`;
+    const base = String(filename || 'documento.pdf').replace(/\.pdf$/i, '');
+    return `${base}-${sello}.pdf`;
+}
+
 window.REIPdf = {
     async save(element, filename, { pages = 1 } = {}) {
         if (!element) {
@@ -27,12 +35,12 @@ window.REIPdf = {
             });
         }));
 
-        // Dos frames permiten que el navegador termine layout y pintura.
-        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+        // Un frame es suficiente una vez que el iframe fue precargado.
+        await new Promise((resolve) => requestAnimationFrame(resolve));
 
         const options = {
             margin: 0,
-            filename,
+            filename: reiNombreDescargaUnico(filename),
             image: { type: 'png', quality: 1 },
             html2canvas: {
                 scale: 3.125,

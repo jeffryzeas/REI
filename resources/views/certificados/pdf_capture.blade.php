@@ -26,7 +26,10 @@
 <script>
 function mostrarError(m){document.getElementById('reiLoadingBox').style.display='none';document.getElementById('reiError').style.display='block';document.getElementById('reiErrorText').textContent=m}
 function mostrarLoading(){document.getElementById('reiError').style.display='none';document.getElementById('reiLoadingBox').style.display='block'}
+let reiPdfEnProceso=false;
 async function generarCertificadoPdf(){
+    if(reiPdfEnProceso) return;
+    reiPdfEnProceso=true;
     mostrarLoading();
     try{
         if(!window.REIPdf) throw new Error('El generador PDF local no está disponible. Ejecuta npm install y npm run build.');
@@ -39,13 +42,25 @@ async function generarCertificadoPdf(){
             document.querySelector('.rei-loading-sub').textContent='Generado en calidad de impresión.';
             document.querySelector('.rei-spinner').style.display='none';
         }
+        reiPdfEnProceso=false;
     }catch(error){
+        reiPdfEnProceso=false;
         console.error(error);const m=error&&error.message?error.message:'Ocurrió un problema al generar el PDF.';
         if(window.parent&&window.parent!==window)window.parent.postMessage({type:'rei-certificado-pdf-error',message:m},window.location.origin);
         mostrarError(m);
     }
 }
-window.addEventListener('load',generarCertificadoPdf,{once:true});
+window.addEventListener('message',function(e){
+    if(e.origin!==window.location.origin || !e.data || e.data.type!==@json('rei-certificado-pdf-start')) return;
+    generarCertificadoPdf();
+});
+window.addEventListener('load',function(){
+    if(window.parent&&window.parent!==window){
+        window.parent.postMessage({type:@json('rei-certificado-pdf-ready')},window.location.origin);
+    }else{
+        generarCertificadoPdf();
+    }
+},{once:true});
 </script>
 </body>
 </html>

@@ -22,6 +22,21 @@ class Despacho extends Model
         return $this->belongsTo(OrdenTrabajo::class);
     }
 
+    public function clienteRegistro()
+    {
+        return $this->belongsTo(Cliente::class, 'cliente_id');
+    }
+
+    public function contactoCliente()
+    {
+        return $this->belongsTo(ClienteContacto::class, 'cliente_contacto_id');
+    }
+
+    public function transporte()
+    {
+        return $this->belongsTo(Transporte::class);
+    }
+
     public static function listaRequisitos(): array
     {
         return [

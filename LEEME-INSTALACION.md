@@ -173,3 +173,6 @@ En **Perfil del negocio** (solo admin) podés:
 
 ## Nota sobre la contraseña de un usuario
 Al editar un usuario, si dejás la contraseña **vacía**, no se cambia. Si escribís una, se actualiza.
+
+## Actualización 2026-09-26 · Despacho / Orden / Firmas
+Después de reemplazar los archivos de esta versión, ejecute `php artisan migrate` para crear contactos autorizados de clientes, cargos múltiples de Personal, referencias de Cliente/Transporte y configuración de firmas.

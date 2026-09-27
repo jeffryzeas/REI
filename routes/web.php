@@ -23,6 +23,7 @@ use App\Http\Controllers\PinturaController;
 use App\Http\Controllers\ResumenController;
 use App\Http\Controllers\SolventeController;
 use App\Http\Controllers\TransporteController;
+use App\Http\Controllers\FirmaConfiguracionController;
 use App\Http\Controllers\UsuarioController;
 use App\Http\Middleware\CheckModule;
 use Illuminate\Support\Facades\Route;
@@ -103,18 +104,21 @@ Route::middleware('auth')->group(function () {
     Route::post('informes-estanones/{informe}/comentario-masivo', [InformeEstanonController::class, 'aplicarComentario'])->name('informes-estanones.comentario-masivo')->middleware(CheckModule::class . ':informes_estanones');
     Route::get('informes-estanones/{informe}/pdf', [InformeEstanonController::class, 'pdf'])->name('informes-estanones.pdf')->middleware(CheckModule::class . ':informes_estanones');
     // Documentos que SOLO nacen del Despacho (no se crean manualmente).
+    Route::post('ordenes/{orden}/finalizar', [OrdenTrabajoController::class, 'finalizar'])->name('ordenes.finalizar')->middleware(CheckModule::class . ':ordenes');
     Route::resource('ordenes', OrdenTrabajoController::class)->parameters(['ordenes' => 'orden'])->except(['create', 'store'])->middleware(CheckModule::class . ':ordenes');
     Route::get('despachos-exportar', [DespachoController::class, 'exportar'])->name('despachos.exportar')->middleware(CheckModule::class . ':despachos');
     Route::resource('despachos', DespachoController::class)->middleware(CheckModule::class . ':despachos');
     Route::get('despachos/{despacho}/llenar', [DespachoController::class, 'llenar'])->name('despachos.llenar')->middleware(CheckModule::class . ':despachos');
     // El Certificado se llena solo (desde el Despacho): aquí solo se ve/imprime.
-    Route::resource('certificados', CertificadoController::class)->only(['index', 'show', 'destroy'])->middleware(CheckModule::class . ':certificados');
+    Route::resource('certificados', CertificadoController::class)->only(['index', 'show', 'edit', 'update', 'destroy'])->middleware(CheckModule::class . ':certificados');
     Route::resource('etiquetas', EtiquetaController::class)->except(['create', 'store'])->middleware(CheckModule::class . ':etiquetas');
 
     // Catalogos
     Route::resource('clientes', ClienteController::class)->middleware(CheckModule::class . ':clientes');
     Route::resource('proveedores', ProveedorController::class)->parameters(['proveedores' => 'proveedor'])->middleware(CheckModule::class . ':proveedores');
     Route::resource('personal', PersonalController::class)->parameters(['personal' => 'persona'])->middleware(CheckModule::class . ':personal');
+    Route::get('configuracion-firmas', [FirmaConfiguracionController::class, 'index'])->name('firmas.index')->middleware(CheckModule::class . ':personal');
+    Route::put('configuracion-firmas', [FirmaConfiguracionController::class, 'update'])->name('firmas.update')->middleware(CheckModule::class . ':personal');
     Route::resource('transportes', TransporteController::class)->middleware(CheckModule::class . ':transporte');
 
     // Inventario · Solventes

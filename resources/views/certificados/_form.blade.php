@@ -31,7 +31,7 @@
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Cliente</label>
-        <input type="text" name="cliente" value="{{ old('cliente', $certificado->cliente) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <input type="text" name="cliente" value="{{ old('cliente', $certificado->cliente) }}" readonly class="w-full rounded-lg border-gray-200 bg-gray-50 text-gray-700">
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Lote</label>
@@ -55,7 +55,7 @@
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
-        <input type="number" name="cantidad" value="{{ old('cantidad', $certificado->cantidad) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <input type="text" name="cantidad" maxlength="255" value="{{ old('cantidad', $certificado->cantidad) }}" placeholder="Ej. 24 unidades · entrega completa" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
     </div>
 </div>
 
@@ -64,21 +64,7 @@
     <textarea name="declaracion" rows="2" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">{{ old('declaracion', $certificado->declaracion) }}</textarea>
 </div>
 
-<h3 class="text-sm font-semibold text-blue-800 uppercase mb-3 border-b pb-2">Firmas y Sellos</h3>
-<div class="grid md:grid-cols-3 gap-4 mb-6">
-    <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Inspector de Calidad</label>
-        <input type="text" name="inspector" value="{{ old('inspector', $certificado->inspector) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
-    </div>
-    <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Gerente General</label>
-        <input type="text" name="gerente" value="{{ old('gerente', $certificado->gerente) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
-    </div>
-    <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Recibido por el Cliente</label>
-        <input type="text" name="recibido_cliente" value="{{ old('recibido_cliente', $certificado->recibido_cliente) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
-    </div>
-</div>
+<div class="mb-6 rounded-lg border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-600">El Certificado no imprime nombres de firmantes. El PDF conserva únicamente los espacios de firma.</div>
 
 <div class="flex justify-end gap-3">
     <a href="{{ route('certificados.index') }}" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</a>

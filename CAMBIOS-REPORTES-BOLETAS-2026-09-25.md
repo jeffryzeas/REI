@@ -86,3 +86,7 @@
 - Membrete del Informe de Estañones corregido: nombre de la empresa y `Página X de Y` ahora aparecen en la cabecera superior de cada hoja; se eliminó esa información del pie.
 
 - Membrete de Informe Estañones ajustado: el nombre de la empresa es ahora el título principal superior; la numeración de página queda únicamente en el pie.
+
+- Despacho: Configuración de Firmas incorpora dos firmas adicionales seleccionables desde Personal activo con cargos asignados; se copian al despacho para conservar histórico y son editables al llenar.
+
+- Certificado fue retirado de Configuración de Firmas: sus PDFs muestran únicamente líneas de firma, sin nombres preconfigurados.

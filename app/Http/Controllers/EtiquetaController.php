@@ -37,16 +37,22 @@ class EtiquetaController extends Controller
 
     public function edit(Etiqueta $etiqueta)
     {
-        $ordenes = OrdenTrabajo::orderByDesc('id')->get();
-        return view('etiquetas.edit', compact('etiqueta', 'ordenes'));
+        $etiqueta->load('ordenTrabajo');
+        return view('etiquetas.edit', compact('etiqueta'));
     }
 
     public function update(Request $request, Etiqueta $etiqueta)
     {
-        $data = $this->validar($request);
-        $data['calibre'] = Etiqueta::formatoCalibre($request->input('calibre_mm'));
-        $etiqueta->update($data);
-        return redirect()->route('etiquetas.index')->with('ok', 'Etiqueta actualizada.');
+        $data = $request->validate([
+            'calibre_mm' => 'required|numeric|min:0.1|max:999',
+        ]);
+
+        // Etiqueta protegida: desde este módulo únicamente se permite modificar el calibre.
+        $etiqueta->update([
+            'calibre' => Etiqueta::formatoCalibre($data['calibre_mm']),
+        ]);
+
+        return redirect()->route('etiquetas.show', $etiqueta)->with('ok', 'Calibre actualizado correctamente.');
     }
 
     public function destroy(Etiqueta $etiqueta)

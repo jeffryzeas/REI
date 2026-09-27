@@ -8,8 +8,11 @@ use App\Models\Certificado;
 use App\Models\Etiqueta;
 use App\Models\Cliente;
 use App\Models\Personal;
+use App\Models\Transporte;
+use App\Models\FirmaConfiguracion;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 
 class DespachoController extends Controller
 {
@@ -31,11 +34,12 @@ class DespachoController extends Controller
             'fecha'        => now(),
             'numero_viaje' => Despacho::siguienteViaje(),
         ]);
+
         return view('despachos.create', [
-            'despacho'   => $despacho,
-            'clientes'   => Cliente::where('activo', true)->orderBy('nombre')->get(),
-            'transportes'=> \App\Models\Transporte::where('activo', true)->orderBy('transportista')->get(),
-            'receptores' => Personal::where('activo', true)->orderBy('nombre')->get(),
+            'despacho' => $despacho,
+            'clientes' => Cliente::with(['receptores' => fn ($q) => $q->where('activo', true)])
+                ->where('activo', true)->orderBy('nombre')->get(),
+            'transportes' => Transporte::where('activo', true)->orderBy('transportista')->get(),
         ]);
     }
 
@@ -46,102 +50,82 @@ class DespachoController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'numero_viaje'      => 'required|integer|min:1',
-            'fecha'             => 'required|date',
-            'factura'           => 'required|string',
-            'orden_compra'      => 'required|string',
-            'cliente'           => 'required|string',
-            'contacto'          => 'nullable|string',
-            'telefono'          => 'nullable|string',
-            'direccion_entrega' => 'nullable|string',
-            'transportista'     => 'nullable|string',
-            'conductor'         => 'nullable|string',
-            'placa'             => 'nullable|string',
-            'recibe_cliente'    => 'nullable|string',
-            'tipo_envase'       => 'required|in:metalico,plastico,ibc',
-            'capacidad'         => 'nullable|string',
-            'calibre_mm'        => 'nullable|numeric',
+            'numero_viaje' => 'required|integer|min:1',
+            'fecha' => 'required|date',
+            'factura' => 'required|string|max:120',
+            'orden_compra' => 'required|string|max:120',
+            'cliente_id' => 'required|integer|exists:clientes,id',
+            'cliente_contacto_id' => 'required|integer|exists:cliente_contactos,id',
+            'transporte_id' => 'required|integer|exists:transportes,id',
+            'tipo_envase' => 'required|in:metalico,plastico,ibc',
+            'capacidad' => 'nullable|string|max:120',
         ]);
 
-        $despacho = DB::transaction(function () use ($data) {
+        $cliente = Cliente::findOrFail($data['cliente_id']);
+        $recibe = $cliente->receptores()->whereKey($data['cliente_contacto_id'])->first();
+        if (! $recibe) {
+            return back()->withErrors(['cliente_contacto_id' => 'La persona que recibe debe estar activa y registrada dentro del cliente seleccionado.'])->withInput();
+        }
+        $transporte = Transporte::where('activo', true)->find($data['transporte_id']);
+        if (! $transporte) {
+            return back()->withErrors(['transporte_id' => 'Seleccione un transporte activo.'])->withInput();
+        }
+
+        $despacho = DB::transaction(function () use ($data, $cliente, $recibe, $transporte) {
             $viaje = (int) $data['numero_viaje'];
             $fecha = \Illuminate\Support\Carbon::parse($data['fecha']);
-
-            // Secuencias y códigos
             $nCert = Certificado::siguienteSecuencia((int) $fecha->format('Y'));
-            $cod   = Certificado::construirCodigos($fecha, $viaje, $nCert);
+            $cod = Certificado::construirCodigos($fecha, $viaje, $nCert);
             $nDesp = Despacho::siguienteSecuencia((int) $fecha->format('Y'));
-            $codD  = Despacho::construirCodigos($fecha, $viaje, $nDesp);
+            $codD = Despacho::construirCodigos($fecha, $viaje, $nDesp);
 
-            // 1) ORDEN DE TRABAJO
             $orden = OrdenTrabajo::create([
-                'numero'       => $cod['ot'],
-                'codigo'       => $cod['ot_codigo'],
-                'secuencia'    => $nCert,
-                'fecha'        => $fecha,
-                'cliente'      => $data['cliente'],
-                'contacto'     => $data['contacto'] ?? null,
-                'orden_compra' => $data['orden_compra'],
-                'numero_viaje' => $viaje,
-                'codigo_lote'  => $cod['lote'],
-                'tipo_envase'  => $data['tipo_envase'],
-                'capacidad'    => $data['capacidad'] ?? null,
-                'cantidad'     => null, // se define al llenar
-                'prioridad'    => 'alta',
-                'estado'       => 'pendiente',
+                'numero' => $cod['ot'], 'codigo' => $cod['ot_codigo'], 'secuencia' => $nCert,
+                'fecha' => $fecha, 'cliente_id' => $cliente->id, 'cliente' => $cliente->nombre,
+                'contacto' => $cliente->contacto, 'orden_compra' => $data['orden_compra'],
+                'numero_viaje' => $viaje, 'codigo_lote' => $cod['lote'],
+                'tipo_envase' => $data['tipo_envase'], 'capacidad' => $data['capacidad'] ?? null,
+                'cantidad' => null, 'prioridad' => 'alta', 'estado' => 'pendiente',
+                'responsable' => FirmaConfiguracion::nombre('orden', 'responsable'),
+                'supervisor' => FirmaConfiguracion::nombre('orden', 'supervisor'),
+                'elaboro' => FirmaConfiguracion::nombre('orden', 'elaboro'),
+                'reviso' => FirmaConfiguracion::nombre('orden', 'reviso'),
+                'aprobo' => FirmaConfiguracion::nombre('orden', 'aprobo'),
             ]);
 
-            // 2) CERTIFICADO preliminar (cantidad pendiente)
             Certificado::create([
-                'codigo'           => $cod['codigo'],
-                'consecutivo'      => $cod['consecutivo'],
-                'secuencia'        => $nCert,
-                'orden_trabajo_id' => $orden->id,
-                'cliente'          => $orden->cliente,
-                'lote'             => $cod['lote'],
-                'fecha_entrega'    => $fecha,
-                'tipo_envase'      => OrdenTrabajo::tipoEnvaseTexto($orden->tipo_envase),
-                'capacidad'        => $orden->capacidad ?: '200 L',
-                'cantidad'         => null,
-                'declaracion'      => 'Se certifica que el lote fue reacondicionado conforme a los procedimientos internos y cumple los requisitos de calidad.',
-                'estado'           => 'pendiente',
+                'codigo' => $cod['codigo'], 'consecutivo' => $cod['consecutivo'], 'secuencia' => $nCert,
+                'orden_trabajo_id' => $orden->id, 'cliente_id' => $cliente->id, 'cliente' => $cliente->nombre,
+                'lote' => $cod['lote'], 'fecha_entrega' => $fecha,
+                'tipo_envase' => OrdenTrabajo::tipoEnvaseTexto($orden->tipo_envase),
+                'capacidad' => $orden->capacidad ?: '200 L', 'cantidad' => null,
+                'declaracion' => 'Se certifica que el lote fue reacondicionado conforme a los procedimientos internos y cumple los requisitos de calidad.',
+                // El Certificado lleva espacios de firma, no nombres impresos/configurados.
+                'inspector' => null,
+                'gerente' => null,
+                'recibido_cliente_contacto_id' => $recibe->id,
+                'recibido_cliente' => $recibe->nombre,
+                'estado' => 'pendiente',
             ]);
 
-            // 3) ETIQUETA preliminar
             Etiqueta::create([
-                'orden_trabajo_id' => $orden->id,
-                'fecha_entrega'    => $fecha,
-                'proveedor'        => 'Berny Rodriguez',
-                'empresa'          => 'RECICLAJE DE ENVASES INDUSTRIALES',
-                'codigo_ot'        => $cod['ot'],
-                'numero_lote'      => $cod['lote'],
-                'calibre'          => Etiqueta::formatoCalibre($data['calibre_mm'] ?? null),
+                'orden_trabajo_id' => $orden->id, 'fecha_entrega' => $fecha,
+                'proveedor' => 'Berny Rodriguez', 'empresa' => 'RECICLAJE DE ENVASES INDUSTRIALES',
+                'codigo_ot' => $cod['ot'], 'numero_lote' => $cod['lote'], 'calibre' => null,
             ]);
-
-            // 4) DESPACHO
-            $gerente = Personal::where('puesto', 'gerente')->where('activo', true)->value('nombre');
 
             return Despacho::create([
-                'codigo'            => $codD['codigo'],
-                'numero'            => $codD['registro'],
-                'secuencia'         => $nDesp,
-                'numero_viaje'      => $viaje,
-                'orden_trabajo_id'  => $orden->id,
-                'fecha'             => $fecha,
-                'factura'           => $data['factura'],
-                'orden_compra'      => $data['orden_compra'],
-                'cliente'           => $data['cliente'],
-                'contacto'          => $data['contacto'] ?? null,
-                'telefono'          => $data['telefono'] ?? null,
-                'direccion_entrega' => $data['direccion_entrega'] ?? null,
-                'transportista'     => $data['transportista'] ?? null,
-                'conductor'         => $data['conductor'] ?? null,
-                'placa'             => $data['placa'] ?? null,
-                // Firmas: gerente y chofer automáticos; cliente (quien recibe) se pide al crear.
-                'firma_reciclaje'   => $gerente,
-                'firma_chofer'      => $data['conductor'] ?? null,
-                'firma_cliente'     => $data['recibe_cliente'] ?? null,
-                'estado'            => 'parcial',
+                'codigo' => $codD['codigo'], 'numero' => $codD['registro'], 'secuencia' => $nDesp,
+                'numero_viaje' => $viaje, 'orden_trabajo_id' => $orden->id, 'fecha' => $fecha,
+                'factura' => $data['factura'], 'orden_compra' => $data['orden_compra'],
+                'cliente_id' => $cliente->id, 'cliente' => $cliente->nombre, 'contacto' => $cliente->contacto,
+                'telefono' => $cliente->telefono, 'direccion_entrega' => $cliente->direccion,
+                'cliente_contacto_id' => $recibe->id,
+                'transporte_id' => $transporte->id, 'transportista' => $transporte->transportista,
+                'conductor' => $transporte->conductor, 'placa' => $transporte->placa,
+                'firma_reciclaje' => FirmaConfiguracion::nombre('despacho', 'firma_reciclaje'),
+                'firma_chofer' => $transporte->conductor, 'firma_cliente' => $recibe->nombre,
+                'estado' => 'parcial',
             ]);
         });
 
@@ -159,85 +143,116 @@ class DespachoController extends Controller
     public function llenar(Despacho $despacho)
     {
         $despacho->load('ordenTrabajo');
-        return view('despachos.llenar', compact('despacho'));
+        return view('despachos.llenar', [
+            'despacho' => $despacho,
+            'firmantesReciclaje' => Personal::query()->where('activo', true)->conCargo('gerente')->orderBy('nombre')->get(),
+        ]);
     }
 
     /** EDITAR: acceso total a todos los campos. */
     public function edit(Despacho $despacho)
     {
         $despacho->load('ordenTrabajo');
+        $clientes = Cliente::with('receptores')->orderByDesc('activo')->orderBy('nombre')->get();
+        $transportes = Transporte::query()
+            ->where(function ($q) use ($despacho) {
+                $q->where('activo', true);
+                if ($despacho->transporte_id) {
+                    $q->orWhere('id', $despacho->transporte_id);
+                }
+            })
+            ->orderBy('transportista')->get();
+
         return view('despachos.edit', [
-            'despacho' => $despacho,
-            'clientes' => Cliente::where('activo', true)->orderBy('nombre')->get(),
-            'choferes' => Personal::where('activo', true)->orderBy('nombre')->get(),
+            'despacho' => $despacho, 'clientes' => $clientes, 'transportes' => $transportes,
+            'firmantesReciclaje' => Personal::query()->where('activo', true)->conCargo('gerente')->orderBy('nombre')->get(),
         ]);
     }
 
     public function update(Request $request, Despacho $despacho)
     {
         $data = $request->validate([
-            'numero_viaje'      => 'nullable|integer|min:1',
-            'fecha'             => 'nullable|date',
-            'hora_salida'       => 'nullable',
-            'factura'           => 'nullable|string',
-            'orden_compra'      => 'nullable|string',
-            'cliente'           => 'nullable|string',
-            'contacto'          => 'nullable|string',
-            'telefono'          => 'nullable|string',
-            'direccion_entrega' => 'nullable|string',
-            'transportista'     => 'nullable|string',
-            'placa'             => 'nullable|string',
-            'conductor'         => 'nullable|string',
-            'cantidad'          => 'nullable|integer',
-            'firma_reciclaje'   => 'nullable|string',
-            'firma_cliente'     => 'nullable|string',
-            'firma_chofer'      => 'nullable|string',
-            'estado'            => 'required|in:parcial,completo',
+            'numero_viaje' => 'nullable|integer|min:1', 'fecha' => 'nullable|date', 'hora_salida' => 'nullable',
+            'factura' => 'nullable|string|max:120', 'orden_compra' => 'nullable|string|max:120',
+            'cliente_id' => 'sometimes|required|integer|exists:clientes,id',
+            'cliente_contacto_id' => 'sometimes|required|integer|exists:cliente_contactos,id',
+            'transporte_id' => 'sometimes|required|integer|exists:transportes,id',
+            'cantidad' => 'nullable|string|max:255',
+            'firma_reciclaje' => 'nullable|string|max:255',
+            'estado' => 'required|in:parcial,completo',
         ]);
-        $cantidad = $data['cantidad'] ?? null;
-        unset($data['cantidad']);
 
-        // Guardrail: no se puede TERMINAR sin cantidad.
-        $cantidadFinal = $cantidad ?? optional($despacho->ordenTrabajo)->cantidad;
-        if ($data['estado'] === 'completo' && ($cantidadFinal === null || $cantidadFinal === '')) {
-            return back()
-                ->withErrors(['cantidad' => 'Para marcar el despacho como TERMINADO, primero ingresá la cantidad.'])
-                ->withInput();
+        if (array_key_exists('firma_reciclaje', $data) && $data['firma_reciclaje'] && $data['firma_reciclaje'] !== $despacho->firma_reciclaje) {
+            $valido = Personal::query()->where('activo', true)->where('nombre', $data['firma_reciclaje'])->conCargo('gerente')->exists();
+            if (!$valido) throw ValidationException::withMessages(['firma_reciclaje' => 'Seleccione personal activo con cargo Gerente General.']);
         }
 
-        $data['verificacion']    = $request->input('verificacion', []);
-        $data['doc_certificado'] = $request->boolean('doc_certificado');
+        $cantidad = $data['cantidad'] ?? null; unset($data['cantidad']);
+        $cantidadFinal = $cantidad ?? optional($despacho->ordenTrabajo)->cantidad;
+        if ($data['estado'] === 'completo' && ($cantidadFinal === null || trim((string)$cantidadFinal) === '')) {
+            return back()->withErrors(['cantidad' => 'Para marcar el despacho como TERMINADO, primero ingrese la cantidad entregada.'])->withInput();
+        }
+
+        if (!empty($data['cliente_id'])) {
+            $cliente = Cliente::findOrFail($data['cliente_id']);
+            $contactoId = $data['cliente_contacto_id'] ?? $despacho->cliente_contacto_id;
+            $recibe = $cliente->receptores()->whereKey($contactoId)->first();
+            if (!$recibe) return back()->withErrors(['cliente_contacto_id' => 'Seleccione una persona autorizada del cliente.'])->withInput();
+            $data += [
+                'cliente' => $cliente->nombre, 'contacto' => $cliente->contacto, 'telefono' => $cliente->telefono,
+                'direccion_entrega' => $cliente->direccion, 'cliente_contacto_id' => $recibe->id, 'firma_cliente' => $recibe->nombre,
+            ];
+        } elseif (!empty($data['cliente_contacto_id'])) {
+            $clienteId = $despacho->cliente_id;
+            $recibe = $clienteId ? Cliente::find($clienteId)?->receptores()->whereKey($data['cliente_contacto_id'])->first() : null;
+            if (!$recibe) return back()->withErrors(['cliente_contacto_id' => 'La persona seleccionada no pertenece al cliente del despacho.'])->withInput();
+            $data['firma_cliente'] = $recibe->nombre;
+        }
+
+        if (!empty($data['transporte_id'])) {
+            $transporte = Transporte::findOrFail($data['transporte_id']);
+            $data['transportista'] = $transporte->transportista; $data['conductor'] = $transporte->conductor;
+            $data['placa'] = $transporte->placa; $data['firma_chofer'] = $transporte->conductor;
+        }
+
+        $data['verificacion'] = $request->input('verificacion', $despacho->verificacion ?? []);
+        $data['doc_certificado'] = $request->has('doc_certificado') ? $request->boolean('doc_certificado') : $despacho->doc_certificado;
 
         DB::transaction(function () use ($despacho, $data, $cantidad, $request) {
             $despacho->update($data);
-
             $orden = $despacho->ordenTrabajo;
-            if ($orden) {
-                // Si cambian viaje o fecha, se recalculan los códigos de toda la cadena.
-                if ($request->filled('numero_viaje') || $request->filled('fecha')) {
-                    $orden->numero_viaje = $despacho->numero_viaje ?? $orden->numero_viaje;
-                    $orden->fecha        = $despacho->fecha ?? $orden->fecha;
-                    $orden->save();
-                    $orden->actualizarCodigos();
-                    $despacho->actualizarRegistro();
-                }
+            if (!$orden) return;
 
-                // La cantidad se carga a la OT y al Certificado.
-                if ($cantidad !== null) {
-                    $orden->update(['cantidad' => $cantidad]);
-                    $orden->certificados()->update(['cantidad' => $cantidad]);
-                }
+            if ($request->filled('numero_viaje') || $request->filled('fecha')) {
+                $orden->numero_viaje = $despacho->numero_viaje ?? $orden->numero_viaje;
+                $orden->fecha = $despacho->fecha ?? $orden->fecha; $orden->save();
+                $orden->actualizarCodigos(); $despacho->actualizarRegistro();
+            }
 
-                // Al terminar el despacho, el certificado y la OT quedan finalizados.
-                if ($despacho->estado === 'completo') {
-                    $orden->certificados()->update(['estado' => 'emitido']);
-                    $orden->update(['estado' => 'finalizada']);
-                }
+            if ($request->filled('cliente_id')) {
+                $orden->update(['cliente_id' => $despacho->cliente_id, 'cliente' => $despacho->cliente, 'contacto' => $despacho->contacto]);
+                $orden->certificados()->update([
+                    'cliente_id' => $despacho->cliente_id, 'cliente' => $despacho->cliente,
+                    'recibido_cliente_contacto_id' => $despacho->cliente_contacto_id, 'recibido_cliente' => $despacho->firma_cliente,
+                ]);
+            } elseif ($request->filled('cliente_contacto_id')) {
+                $orden->certificados()->update(['recibido_cliente_contacto_id' => $despacho->cliente_contacto_id, 'recibido_cliente' => $despacho->firma_cliente]);
+            }
+
+            if ($cantidad !== null) {
+                $orden->update(['cantidad' => $cantidad]);
+                $orden->certificados()->update(['cantidad' => $cantidad]);
+            }
+            if ($despacho->estado === 'completo') {
+                // El Despacho puede terminar independientemente. La Orden de Trabajo
+                // solo cambia a finalizada desde su botón explícito "Finalizar proceso".
+                $orden->certificados()->update(['estado' => 'emitido']);
             }
         });
 
         return redirect()->route('despachos.show', $despacho)->with('ok', 'Despacho actualizado.');
     }
+
 
     public function destroy(Despacho $despacho)
     {

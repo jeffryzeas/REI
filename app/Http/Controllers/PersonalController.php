@@ -42,7 +42,7 @@ class PersonalController extends Controller
             })
             ->when($request->estado === 'activo', fn ($query) => $query->where('activo', true))
             ->when($request->estado === 'inactivo', fn ($query) => $query->where('activo', false))
-            ->when($request->filled('puesto'), fn ($query) => $query->where('puesto', $request->puesto));
+            ->when($request->filled('puesto'), fn ($query) => $query->conCargo($request->puesto));
 
         $personal = (clone $base)
             ->orderByDesc('activo')
@@ -54,7 +54,7 @@ class PersonalController extends Controller
             'total' => Personal::count(),
             'activos' => Personal::where('activo', true)->count(),
             'inactivos' => Personal::where('activo', false)->count(),
-            'sin_puesto' => Personal::whereNull('puesto')->orWhere('puesto', '')->count(),
+            'sin_puesto' => Personal::query()->where(function ($q) { $q->whereNull('puestos')->orWhereJsonLength('puestos', 0); })->count(),
         ];
 
         $puestos = Personal::puestos();
@@ -135,7 +135,8 @@ class PersonalController extends Controller
                 'nullable', 'string', 'max:50',
                 Rule::unique('personal', 'cedula')->ignore($persona?->id),
             ],
-            'puesto'   => ['nullable', Rule::in(array_keys(Personal::puestos()))],
+            'puestos' => 'nullable|array',
+            'puestos.*' => ['string', Rule::in(array_keys(Personal::puestos()))],
             'telefono' => 'nullable|string|max:50',
             'email'    => 'nullable|email|max:255',
             'activo'   => 'nullable|boolean',
@@ -157,6 +158,10 @@ class PersonalController extends Controller
         if (!empty($data['email'])) {
             $data['email'] = Str::lower($data['email']);
         }
+        $puestos = array_values(array_unique($request->input('puestos', [])));
+        $data['puestos'] = $puestos ?: null;
+        // Se conserva un puesto principal por compatibilidad con código histórico.
+        $data['puesto'] = $puestos[0] ?? null;
         $data['activo'] = $request->boolean('activo');
 
         return $data;
@@ -176,9 +181,7 @@ class PersonalController extends Controller
             'informes' => InformeEstanon::where('aprobado_nombre', $nombre)->count(),
             'despachos' => Despacho::where(function ($q) use ($nombre) {
                 $q->where('conductor', $nombre)
-                    ->orWhere('transportista', $nombre)
                     ->orWhere('firma_reciclaje', $nombre)
-                    ->orWhere('firma_cliente', $nombre)
                     ->orWhere('firma_chofer', $nombre);
             })->count(),
             'ordenes' => OrdenTrabajo::where(function ($q) use ($nombre) {
@@ -224,9 +227,7 @@ class PersonalController extends Controller
 
         Despacho::where(function ($q) use ($nombre) {
             $q->where('conductor', $nombre)
-                ->orWhere('transportista', $nombre)
                 ->orWhere('firma_reciclaje', $nombre)
-                ->orWhere('firma_cliente', $nombre)
                 ->orWhere('firma_chofer', $nombre);
         })->latest('fecha')->limit(5)->get()->each(function ($r) use ($items) {
             $items->push([

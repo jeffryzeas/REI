@@ -20,6 +20,16 @@ class Certificado extends Model
         return $this->belongsTo(OrdenTrabajo::class);
     }
 
+    public function clienteRegistro()
+    {
+        return $this->belongsTo(Cliente::class, 'cliente_id');
+    }
+
+    public function recibidoContacto()
+    {
+        return $this->belongsTo(ClienteContacto::class, 'recibido_cliente_contacto_id');
+    }
+
     /** Siguiente número de secuencia N (por año). Empieza en 1. */
     public static function siguienteSecuencia(?int $anio = null): int
     {

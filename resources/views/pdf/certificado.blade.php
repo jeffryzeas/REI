@@ -99,21 +99,15 @@
 <table class="firmas"><tr>
     <td style="width:33%">
         <div style="height:40px"></div>
-        <div class="fline">
-            <div class="frol">Inspector de Calidad</div>
-        </div>
+        <div class="fline"><div style="height:12px"></div><div class="frol">Inspector de Calidad</div></div>
     </td>
     <td style="width:33%">
         <div style="height:40px"></div>
-        <div class="fline">
-            <div class="frol">Gerente General</div>
-        </div>
+        <div class="fline"><div style="height:12px"></div><div class="frol">Gerente General</div></div>
     </td>
     <td style="width:33%">
         <div style="height:40px"></div>
-        <div class="fline">
-            <div class="frol">Recibido por el Cliente</div>
-        </div>
+        <div class="fline"><div style="height:12px"></div><div class="frol">Recibido por el Cliente</div></div>
     </td>
 </tr></table>
 

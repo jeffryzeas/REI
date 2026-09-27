@@ -82,7 +82,7 @@ class InformeEstanonController extends Controller
     {
         $informe->load(['lineas' => fn ($q) => $q->orderBy('boleta_fecha')->orderBy('boleta_numero')->orderBy('detalle_indice')]);
 
-        $personal = Personal::query()->orderByDesc('activo')->orderBy('nombre')->get(['id', 'nombre', 'puesto', 'activo']);
+        $personal = Personal::query()->orderByDesc('activo')->orderBy('nombre')->get(['id', 'nombre', 'puesto', 'puestos', 'activo']);
         $boletas = $informe->lineas->pluck('boleta_numero')->unique()->values();
 
         $resumen = [

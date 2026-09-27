@@ -8,7 +8,7 @@
                         <h2 class="text-xl font-bold text-azul-950">{{ $persona->nombre }}</h2>
                         <span class="px-2 py-0.5 rounded-full text-xs font-semibold {{ $persona->activo ? 'bg-emerald-50 text-emerald-700' : 'bg-gray-100 text-gray-500' }}">{{ $persona->activo ? 'Activo' : 'Inactivo' }}</span>
                     </div>
-                    <p class="text-xs text-gray-500 mt-0.5">{{ \App\Models\Personal::puestos()[$persona->puesto] ?? 'Puesto sin asignar' }}</p>
+                    <p class="text-xs text-gray-500 mt-0.5">{{ $persona->cargosTexto() }}</p>
                 </div>
             </div>
             <div class="flex items-center gap-2">
@@ -24,7 +24,7 @@
                 <h3 class="text-sm font-bold uppercase text-azul-800 mb-4">Datos del personal</h3>
                 <dl class="space-y-4 text-sm">
                     <div><dt class="text-xs uppercase text-gray-400 font-semibold">Nombre</dt><dd class="font-medium text-gray-800 mt-0.5">{{ $persona->nombre }}</dd></div>
-                    <div><dt class="text-xs uppercase text-gray-400 font-semibold">Puesto</dt><dd class="font-medium text-gray-800 mt-0.5">{{ \App\Models\Personal::puestos()[$persona->puesto] ?? '—' }}</dd></div>
+                    <div><dt class="text-xs uppercase text-gray-400 font-semibold">Cargos</dt><dd class="font-medium text-gray-800 mt-0.5">{{ $persona->cargosTexto() }}</dd></div>
                     <div><dt class="text-xs uppercase text-gray-400 font-semibold">Cédula</dt><dd class="font-mono text-gray-800 mt-0.5">{{ $persona->cedula ?: '—' }}</dd></div>
                     <div><dt class="text-xs uppercase text-gray-400 font-semibold">Teléfono</dt><dd class="text-gray-800 mt-0.5">{{ $persona->telefono ?: '—' }}</dd></div>
                     <div><dt class="text-xs uppercase text-gray-400 font-semibold">Correo</dt><dd class="text-gray-800 mt-0.5 break-all">{{ $persona->email ?: '—' }}</dd></div>

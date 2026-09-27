@@ -54,8 +54,12 @@ class CertificadoController extends Controller
 
     public function update(Request $request, Certificado $certificado)
     {
-        $certificado->update($this->validar($request));
-        return redirect()->route('certificados.index')->with('ok', 'Certificado actualizado.');
+        $data = $this->validar($request);
+        $data['cliente'] = $certificado->cliente;
+        // Los nombres históricos de firma pueden permanecer en BD, pero el Certificado no los imprime ni configura.
+        unset($data['inspector'], $data['gerente'], $data['recibido_cliente'], $data['recibido_cliente_contacto_id']);
+        $certificado->update($data);
+        return redirect()->route('certificados.show',$certificado)->with('ok', 'Certificado actualizado.');
     }
 
     public function destroy(Certificado $certificado)
@@ -74,11 +78,8 @@ class CertificadoController extends Controller
             'fecha_entrega'    => 'nullable|date',
             'tipo_envase'      => 'nullable|string',
             'capacidad'        => 'nullable|string',
-            'cantidad'         => 'nullable|integer',
+            'cantidad'         => 'nullable|string|max:255',
             'declaracion'      => 'nullable|string',
-            'inspector'        => 'nullable|string',
-            'gerente'          => 'nullable|string',
-            'recibido_cliente' => 'nullable|string',
             'estado'           => 'required|in:pendiente,emitido',
         ]);
     }

@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Schema;
 
 class OrdenTrabajo extends Model
 {
@@ -103,8 +104,13 @@ class OrdenTrabajo extends Model
 
         $cod = \App\Models\Certificado::construirCodigos($fecha, $viaje, $n);
 
-        $this->numero      = $cod['ot'];
-        $this->codigo      = $cod['ot_codigo'];
+        $this->numero = $cod['ot'];
+        // Instalaciones antiguas podían tener la migración base ya ejecutada
+        // antes de que existiera la columna `codigo`. La migración correctiva
+        // la agrega; este guard evita un 500 mientras se actualiza el esquema.
+        if (Schema::hasColumn($this->getTable(), 'codigo')) {
+            $this->codigo = $cod['ot_codigo'];
+        }
         $this->codigo_lote = $cod['lote'];
         $this->saveQuietly();
 

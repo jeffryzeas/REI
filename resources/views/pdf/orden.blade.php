@@ -89,7 +89,7 @@
         <td class="v"><table style="width:100%"><tr><td style="width:22%">{{ $orden->cant_procedencia ?? '' }}</td><td class="descline">&nbsp;</td></tr></table></td></tr>
     <tr><td class="k">Cantidad para procesar:</td>
         <td class="v"><table style="width:100%"><tr><td style="width:22%">{{ $orden->cant_procesar ?? '' }}</td><td class="descline">&nbsp;</td></tr></table></td></tr>
-    <tr><td class="k">Cantidad:</td>
+    <tr><td class="k">Cantidad entregada:</td>
         <td class="v"><table style="width:100%"><tr><td style="width:22%">{{ $orden->cantidad ?? '' }}</td><td class="descline">&nbsp;</td></tr></table></td></tr>
 </table>
 
@@ -116,12 +116,11 @@
 <div class="keep">
 <div class="h2">Equipo Utilizado</div><div class="h2line"></div>
 <table class="chklist">
-    <tr><th style="width:38%">Equipo</th><th style="width:22%">Código</th><th>Estado</th></tr>
+    <tr><th style="width:42%">Equipo</th><th>Estado</th></tr>
     @foreach (\App\Models\OrdenTrabajo::listaEquipos() as $eq)
         @php $val = $equipos[$eq] ?? []; $est = $val['estado'] ?? ''; @endphp
         <tr>
             <td>{{ $eq }}</td>
-            <td>{{ $val['codigo'] ?? '' }}</td>
             <td>
                 {{ $est === 'Bueno' ? '☑' : '☐' }} Bueno &nbsp;&nbsp; {{ $est === 'Requiere mantenimiento' ? '☑' : '☐' }} Requiere mantenimiento
             </td>

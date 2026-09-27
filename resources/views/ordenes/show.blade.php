@@ -9,6 +9,7 @@
             </div>
             <div class="space-x-2">
                 <a href="{{ route('pdf.orden', $orden) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-azul-800 hover:bg-oro-500 text-white rounded-lg text-sm font-semibold"><i data-lucide="printer" class="size-4"></i> Imprimir PDF</a>
+                @if($orden->estado === 'pendiente')<form action="{{ route('ordenes.finalizar', $orden) }}" method="POST" data-confirm="¿Finalizar esta Orden de Trabajo?" class="inline">@csrf<button class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="check-circle-2" class="size-4"></i> Finalizar proceso</button></form>@endif
                 <a href="{{ route('ordenes.edit', $orden) }}" class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 hover:bg-gray-50 rounded-lg text-sm"><i data-lucide="clipboard-pen" class="size-4"></i> Llenar</a>
                 <a href="{{ route('ordenes.index') }}" class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">Volver</a>
             </div>
@@ -19,6 +20,9 @@
         <div class="max-w-5xl mx-auto sm:px-6 lg:px-8 space-y-6">
             @if (session('ok'))
                 <div class="bg-green-50 border border-green-200 text-green-800 px-4 py-3 rounded-lg">{{ session('ok') }}</div>
+            @endif
+            @if($errors->has('finalizar'))
+                <div class="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-lg">{{ $errors->first('finalizar') }}</div>
             @endif
 
             <!-- General + Lote -->

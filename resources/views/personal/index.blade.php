@@ -32,7 +32,7 @@
                 <div class="text-xs text-gray-500 mt-1">Conservados por historial</div>
             </div>
             <div class="bg-white rounded-xl shadow p-5">
-                <div class="text-xs uppercase text-gray-400 font-semibold">Sin puesto</div>
+                <div class="text-xs uppercase text-gray-400 font-semibold">Sin cargos</div>
                 <div class="text-2xl font-bold text-amber-700 mt-1">{{ $resumen['sin_puesto'] }}</div>
                 <div class="text-xs text-gray-500 mt-1">Pendientes de clasificación</div>
             </div>
@@ -56,9 +56,9 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-xs font-medium text-gray-500 mb-1">Puesto</label>
+                    <label class="block text-xs font-medium text-gray-500 mb-1">Cargo</label>
                     <select name="puesto" class="w-full rounded-lg border-gray-300 text-sm focus:border-azul-600 focus:ring-azul-600">
-                        <option value="">Todos los puestos</option>
+                        <option value="">Todos los cargos</option>
                         @foreach($puestos as $clave => $texto)
                             <option value="{{ $clave }}" @selected(request('puesto') === $clave)>{{ $texto }}</option>
                         @endforeach
@@ -93,7 +93,7 @@
                                 <a href="{{ route('personal.show', $p) }}" class="font-semibold text-azul-950 hover:text-oro-700">{{ $p->nombre }}</a>
                                 @if($p->email)<div class="text-xs text-gray-400 mt-0.5">{{ $p->email }}</div>@endif
                             </td>
-                            <td class="py-3 pr-3">{{ \App\Models\Personal::puestos()[$p->puesto] ?? '—' }}</td>
+                            <td class="py-3 pr-3">{{ $p->cargosTexto() }}</td>
                             <td class="py-3 pr-3 font-mono text-xs">{{ $p->cedula ?? '—' }}</td>
                             <td class="py-3 pr-3">{{ $p->telefono ?? '—' }}</td>
                             <td class="py-3 pr-3">

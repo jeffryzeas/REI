@@ -4,6 +4,15 @@
     $desechos  = old('desechos', $orden->desechos ?? []);
     $epp       = old('epp', $orden->epp ?? []);
     $entregar  = old('cliente_entregar', $orden->cliente_entregar ?? []);
+    $responsables = $responsables ?? collect();
+    $supervisores = $supervisores ?? collect();
+    $operadores = $operadores ?? collect();
+    $inspectores = $inspectores ?? collect();
+    $valorResponsable = old('responsable', $orden->responsable ?: \App\Models\FirmaConfiguracion::nombre('orden','responsable'));
+    $valorSupervisor = old('supervisor', $orden->supervisor ?: \App\Models\FirmaConfiguracion::nombre('orden','supervisor'));
+    $valorElaboro = old('elaboro', $orden->elaboro ?: \App\Models\FirmaConfiguracion::nombre('orden','elaboro'));
+    $valorReviso = old('reviso', $orden->reviso ?: \App\Models\FirmaConfiguracion::nombre('orden','reviso'));
+    $valorAprobo = old('aprobo', $orden->aprobo ?: \App\Models\FirmaConfiguracion::nombre('orden','aprobo'));
 @endphp
 
 @if ($errors->any())
@@ -51,11 +60,11 @@
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Cliente</label>
-        <input type="text" name="cliente" value="{{ old('cliente', $orden->cliente) }}" class="w-full rounded-lg border-gray-300 focus:border-azul-600 focus:ring-azul-600" required>
+        <input type="text" name="cliente" value="{{ old('cliente', $orden->cliente) }}" readonly class="w-full rounded-lg border-gray-200 bg-gray-50 text-gray-700" required>
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Contacto</label>
-        <input type="text" name="contacto" value="{{ old('contacto', $orden->contacto) }}" class="w-full rounded-lg border-gray-300 focus:border-azul-600 focus:ring-azul-600">
+        <input type="text" name="contacto" value="{{ old('contacto', $orden->contacto) }}" readonly class="w-full rounded-lg border-gray-200 bg-gray-50 text-gray-700">
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Orden de Compra</label>
@@ -63,19 +72,25 @@
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Responsable del Proceso</label>
-        <input type="text" name="responsable" value="{{ old('responsable', $orden->responsable) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <select name="responsable" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+            <option value="">— Sin seleccionar —</option>
+            @if($valorResponsable && !$responsables->contains('nombre',$valorResponsable))<option value="{{ $valorResponsable }}" selected>{{ $valorResponsable }} · histórico</option>@endif
+            @foreach($responsables as $p)<option value="{{ $p->nombre }}" @selected($valorResponsable===$p->nombre)>{{ $p->nombre }}</option>@endforeach
+        </select>
+        <p class="text-[11px] text-gray-400 mt-1">Solo personal con el cargo Responsable del Proceso.</p>
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Supervisor</label>
-        <input type="text" name="supervisor" value="{{ old('supervisor', $orden->supervisor) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <select name="supervisor" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+            <option value="">— Sin seleccionar —</option>
+            @if($valorSupervisor && !$supervisores->contains('nombre',$valorSupervisor))<option value="{{ $valorSupervisor }}" selected>{{ $valorSupervisor }} · histórico</option>@endif
+            @foreach($supervisores as $p)<option value="{{ $p->nombre }}" @selected($valorSupervisor===$p->nombre)>{{ $p->nombre }}</option>@endforeach
+        </select>
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Estado</label>
-        <select name="estado" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
-            @foreach (['pendiente' => 'Pendiente', 'finalizada' => 'Finalizada', 'archivada' => 'Archivada'] as $v => $t)
-                <option value="{{ $v }}" @selected(old('estado', $orden->estado) === $v)>{{ $t }}</option>
-            @endforeach
-        </select>
+        <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2 text-sm font-semibold {{ $orden->estado === 'finalizada' ? 'text-emerald-700' : ($orden->estado === 'archivada' ? 'text-gray-600' : 'text-amber-700') }}">{{ ucfirst($orden->estado) }}</div>
+        <p class="text-[11px] text-gray-400 mt-1">Guardar cambios no modifica el estado.</p>
     </div>
 </div>
 
@@ -96,15 +111,15 @@
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Cant. procedencia</label>
-        <input type="number" name="cant_procedencia" value="{{ old('cant_procedencia', $orden->cant_procedencia) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <input type="text" name="cant_procedencia" maxlength="255" value="{{ old('cant_procedencia', $orden->cant_procedencia) }}" placeholder="Ej. 30 unidades · 2 golpeados" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Cant. para procesar</label>
-        <input type="number" name="cant_procesar" value="{{ old('cant_procesar', $orden->cant_procesar) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <input type="text" name="cant_procesar" maxlength="255" value="{{ old('cant_procesar', $orden->cant_procesar) }}" placeholder="Ej. 25 unidades · separar 1" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
     </div>
     <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
-        <input type="number" name="cantidad" value="{{ old('cantidad', $orden->cantidad) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad entregada</label>
+        <input type="text" name="cantidad" maxlength="255" value="{{ old('cantidad', $orden->cantidad) }}" placeholder="Ej. 24 unidades · entrega completa" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
     </div>
 </div>
 
@@ -140,9 +155,8 @@
 <div class="space-y-2 mb-6">
     @foreach (\App\Models\OrdenTrabajo::listaEquipos() as $eq)
         @php $val = $equipos[$eq] ?? []; @endphp
-        <div class="grid md:grid-cols-3 gap-3 items-center">
+        <div class="grid md:grid-cols-2 gap-3 items-center">
             <span class="text-sm text-gray-700">{{ $eq }}</span>
-            <input type="text" name="equipos[{{ $eq }}][codigo]" placeholder="Código" value="{{ $val['codigo'] ?? '' }}" class="rounded-lg border-gray-300 text-sm">
             <select name="equipos[{{ $eq }}][estado]" class="rounded-lg border-gray-300 text-sm">
                 <option value="Bueno" @selected(($val['estado'] ?? 'Bueno') === 'Bueno')>Bueno</option>
                 <option value="Requiere mantenimiento" @selected(($val['estado'] ?? '') === 'Requiere mantenimiento')>Requiere mantenimiento</option>
@@ -203,19 +217,19 @@
 <div class="grid md:grid-cols-3 gap-4 mb-6">
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Elaboró (Operador)</label>
-        <input type="text" name="elaboro" value="{{ old('elaboro', $orden->elaboro) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <select name="elaboro" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"><option value="">— Sin seleccionar —</option>@if($valorElaboro && !$operadores->contains('nombre',$valorElaboro))<option value="{{ $valorElaboro }}" selected>{{ $valorElaboro }} · histórico</option>@endif @foreach($operadores as $p)<option value="{{ $p->nombre }}" @selected($valorElaboro===$p->nombre)>{{ $p->nombre }}</option>@endforeach</select>
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Revisó (Inspector)</label>
-        <input type="text" name="reviso" value="{{ old('reviso', $orden->reviso) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <select name="reviso" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"><option value="">— Sin seleccionar —</option>@if($valorReviso && !$inspectores->contains('nombre',$valorReviso))<option value="{{ $valorReviso }}" selected>{{ $valorReviso }} · histórico</option>@endif @foreach($inspectores as $p)<option value="{{ $p->nombre }}" @selected($valorReviso===$p->nombre)>{{ $p->nombre }}</option>@endforeach</select>
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Aprobó (Supervisor)</label>
-        <input type="text" name="aprobo" value="{{ old('aprobo', $orden->aprobo) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <select name="aprobo" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500"><option value="">— Sin seleccionar —</option>@if($valorAprobo && !$supervisores->contains('nombre',$valorAprobo))<option value="{{ $valorAprobo }}" selected>{{ $valorAprobo }} · histórico</option>@endif @foreach($supervisores as $p)<option value="{{ $p->nombre }}" @selected($valorAprobo===$p->nombre)>{{ $p->nombre }}</option>@endforeach</select>
     </div>
 </div>
 
 <div class="flex justify-end gap-3">
     <a href="{{ route('ordenes.index') }}" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</a>
-    <button class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium">Guardar</button>
+    <button class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition font-medium">Guardar cambios</button>
 </div>

@@ -9,14 +9,28 @@
                 Estado: {{ strtoupper($orden->estado) }}
             </span>
         </div>
-        <p class="text-gray-500 text-sm mt-1">Completá los datos del proceso. Solo el <strong>viaje</strong> y la <strong>fecha</strong> cambian el código.</p>
+        <p class="text-gray-500 text-sm mt-1">Puedes guardar avances todas las veces que necesites. <strong>Guardar cambios no finaliza la Orden</strong>; solo el botón Finalizar proceso cambia el estado.</p>
     </x-slot>
-    <div class="max-w-5xl mx-auto">
+    <div class="max-w-5xl mx-auto space-y-4">
+        @if(session('ok'))<div class="rounded-lg border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">{{ session('ok') }}</div>@endif
+        @if($errors->has('finalizar'))<div class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700">{{ $errors->first('finalizar') }}</div>@endif
         <div class="bg-white rounded-xl shadow p-6">
             <form action="{{ route('ordenes.update', $orden) }}" method="POST">
                 @csrf @method('PUT')
                 @include('ordenes._form')
             </form>
         </div>
+        @if($orden->estado === 'pendiente')
+            <div class="bg-white rounded-xl shadow p-5 border border-emerald-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+                <div>
+                    <div class="font-bold text-azul-950">Finalizar proceso</div>
+                    <p class="text-sm text-gray-500 mt-1">Hazlo únicamente cuando terminaste de llenar la Orden. Después quedará como <strong>Finalizada</strong>.</p>
+                </div>
+                <form action="{{ route('ordenes.finalizar', $orden) }}" method="POST" data-confirm="¿Finalizar esta Orden de Trabajo? Guardar cambios por sí solo no la finaliza.">
+                    @csrf
+                    <button class="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold whitespace-nowrap"><i data-lucide="check-circle-2" class="size-4"></i> Finalizar proceso</button>
+                </form>
+            </div>
+        @endif
     </div>
 </x-app-layout>

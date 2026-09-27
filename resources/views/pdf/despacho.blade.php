@@ -37,9 +37,10 @@
     table.aprob { width:100%; margin-top:14px; }
     table.aprob td { width:33%; padding:0 10px; vertical-align:top; }
     .frol-top { font-weight:bold; font-size:13px; color:#111; margin-bottom:6px; }
-    .fnombre { font-size:12px; color:#111; margin-bottom:4px; }
-    .firma-cel { border-bottom:1px solid #222; padding-top:64px; font-size:1px; }
-    .firma-lbl { text-align:center; font-size:11px; color:#333; margin-top:4px; }
+    .fnombre { font-size:12px; color:#111; margin-bottom:0; }
+    .firma-wrap { margin-top:18px; }
+    .firma-cel { border-bottom:1px solid #222; height:28px; font-size:1px; }
+    .firma-lbl { text-align:center; font-size:11px; color:#333; margin-top:6px; }
 </style>
 </head>
 <body>
@@ -127,22 +128,22 @@
 
 <div class="sec">6. Aprobaciones</div><div class="secline"></div>
 <table class="aprob"><tr>
-    <td>
+    <td style="width:33.33%">
         <div class="frol-top">Reciclaje Envases (Gerente)</div>
         <div class="fnombre">Nombre: {{ $despacho->firma_reciclaje ?? '' }}</div>
-        <table style="width:100%; margin-top:8px"><tr><td class="firma-cel">&nbsp;</td></tr></table>
+        <div class="firma-wrap"><table style="width:100%"><tr><td class="firma-cel">&nbsp;</td></tr></table></div>
         <div class="firma-lbl">Firma</div>
     </td>
-    <td>
+    <td style="width:33.33%">
         <div class="frol-top">Cliente (recibe)</div>
         <div class="fnombre">Nombre: {{ $despacho->firma_cliente ?? '' }}</div>
-        <table style="width:100%; margin-top:8px"><tr><td class="firma-cel">&nbsp;</td></tr></table>
+        <div class="firma-wrap"><table style="width:100%"><tr><td class="firma-cel">&nbsp;</td></tr></table></div>
         <div class="firma-lbl">Firma</div>
     </td>
-    <td>
+    <td style="width:33.34%">
         <div class="frol-top">Chofer</div>
         <div class="fnombre">Nombre: {{ $despacho->firma_chofer ?? '' }}</div>
-        <table style="width:100%; margin-top:8px"><tr><td class="firma-cel">&nbsp;</td></tr></table>
+        <div class="firma-wrap"><table style="width:100%"><tr><td class="firma-cel">&nbsp;</td></tr></table></div>
         <div class="firma-lbl">Firma</div>
     </td>
 </tr></table>

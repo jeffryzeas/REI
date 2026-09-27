@@ -4,7 +4,7 @@
             <h2 class="font-bold text-xl text-azul-950 leading-tight">Etiqueta {{ $etiqueta->numero_lote }}</h2>
             <div class="space-x-2">
                 <a href="{{ route('pdf.etiqueta', $etiqueta) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-azul-800 hover:bg-oro-500 text-white rounded-lg text-sm font-semibold"><i data-lucide="printer" class="size-4"></i> Imprimir PDF</a>
-                <a href="{{ route('etiquetas.edit', $etiqueta) }}" class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 hover:bg-gray-50 rounded-lg text-sm"><i data-lucide="clipboard-pen" class="size-4"></i> Llenar</a>
+                <a href="{{ route('etiquetas.edit', $etiqueta) }}" class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 hover:bg-gray-50 rounded-lg text-sm"><i data-lucide="clipboard-pen" class="size-4"></i> Agregar / cambiar calibre</a>
                 <a href="{{ route('etiquetas.index') }}" class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">Volver</a>
             </div>
         </div>

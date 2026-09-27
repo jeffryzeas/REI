@@ -48,7 +48,7 @@
                         <select name="aprobado_nombre" class="w-full rounded-lg border-gray-300 text-sm">
                             <option value="">Sin seleccionar</option>
                             @if($informe->aprobado_nombre && !$personal->contains('nombre', $informe->aprobado_nombre))<option value="{{ $informe->aprobado_nombre }}" selected>{{ $informe->aprobado_nombre }}</option>@endif
-                            @foreach($personal as $p)<option value="{{ $p->nombre }}" @selected($informe->aprobado_nombre === $p->nombre)>{{ $p->nombre }}{{ $p->puesto ? ' · '.(\App\Models\Personal::puestos()[$p->puesto] ?? $p->puesto) : '' }}{{ !$p->activo ? ' · Inactivo' : '' }}</option>@endforeach
+                            @foreach($personal as $p)<option value="{{ $p->nombre }}" @selected($informe->aprobado_nombre === $p->nombre)>{{ $p->nombre }}{{ $p->cargos() ? ' · '.$p->cargosTexto() : '' }}{{ !$p->activo ? ' · Inactivo' : '' }}</option>@endforeach
                         </select>
                         <p class="text-xs text-gray-400 mt-1">Si no selecciona a nadie, el espacio de autorización saldrá en blanco.</p>
                     </div>

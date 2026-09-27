@@ -7,6 +7,7 @@
             </div>
             <div class="space-x-2">
                 <a href="{{ route('pdf.certificado', $certificado) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-azul-800 hover:bg-oro-500 text-white rounded-lg text-sm font-semibold"><i data-lucide="printer" class="size-4"></i> Imprimir PDF</a>
+                <a href="{{ route('certificados.edit',$certificado) }}" class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-semibold"><i data-lucide="pencil" class="size-4"></i> Editar certificado</a>
                 <a href="{{ route('certificados.index') }}" class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">Volver</a>
             </div>
         </div>
@@ -32,9 +33,9 @@
             </table>
             <p class="text-sm text-gray-600 italic mb-6">{{ $certificado->declaracion }}</p>
             <div class="grid md:grid-cols-3 gap-4 text-sm text-center pt-6 border-t">
-                <div><div class="border-t border-gray-400 pt-1 mt-8">{{ $certificado->inspector ?? '' }}</div><span class="text-gray-500">Inspector de Calidad</span></div>
-                <div><div class="border-t border-gray-400 pt-1 mt-8">{{ $certificado->gerente ?? '' }}</div><span class="text-gray-500">Gerente General</span></div>
-                <div><div class="border-t border-gray-400 pt-1 mt-8">{{ $certificado->recibido_cliente ?? '' }}</div><span class="text-gray-500">Recibido por el Cliente</span></div>
+                <div><div class="border-t border-gray-400 pt-1 mt-8">&nbsp;</div><span class="text-gray-500">Inspector de Calidad</span></div>
+                <div><div class="border-t border-gray-400 pt-1 mt-8">&nbsp;</div><span class="text-gray-500">Gerente General</span></div>
+                <div><div class="border-t border-gray-400 pt-1 mt-8">&nbsp;</div><span class="text-gray-500">Recibido por el Cliente</span></div>
             </div>
         </div>
     </div></div>

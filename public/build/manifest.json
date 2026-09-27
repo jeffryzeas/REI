@@ -1,16 +1,48 @@
 {
+  "node_modules/canvg/lib/index.es.js": {
+    "file": "assets/index.es-DM84jgC8.js",
+    "name": "index.es",
+    "src": "node_modules/canvg/lib/index.es.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/pdf.js"
+    ]
+  },
+  "node_modules/dompurify/dist/purify.es.mjs": {
+    "file": "assets/purify.es-DBIK8olT.js",
+    "name": "purify.es",
+    "src": "node_modules/dompurify/dist/purify.es.mjs",
+    "isDynamicEntry": true
+  },
+  "node_modules/html2canvas/dist/html2canvas.esm.js": {
+    "file": "assets/html2canvas.esm-QH1iLAAe.js",
+    "name": "html2canvas.esm",
+    "src": "node_modules/html2canvas/dist/html2canvas.esm.js",
+    "isDynamicEntry": true
+  },
   "resources/css/app.css": {
-    "file": "assets/app-zU5CAWWm.css",
+    "file": "assets/app-8UYfQiL1.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
   "resources/js/app.js": {
-    "file": "assets/app-brAG4zSE.js",
+    "file": "assets/app-Bfk38yjc.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
     "css": [
-      "assets/app-D93xU26C.css"
+      "assets/app-CZUL1IjZ.css"
+    ]
+  },
+  "resources/js/pdf.js": {
+    "file": "assets/pdf-1d_-7Bbi.js",
+    "name": "pdf",
+    "src": "resources/js/pdf.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "node_modules/html2canvas/dist/html2canvas.esm.js",
+      "node_modules/dompurify/dist/purify.es.mjs",
+      "node_modules/canvg/lib/index.es.js"
     ]
   }
 }

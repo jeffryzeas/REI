@@ -13,7 +13,7 @@ class PerfilNegocio extends Model
     public static function actual(): self
     {
         return static::first() ?? new static([
-            'nombre'           => 'RECICLAJE ENVASES INDUSTRIALES',
+            'nombre'           => 'RECICLAJE DE ENVASES INDUSTRIALES',
             'id_pyme'          => '32442',
             'frase_pdf'        => 'Garantizamos trazabilidad en todos nuestros procesos así protegemos la salud y el ambiente',
             'color_primario'   => '#0B3C74',

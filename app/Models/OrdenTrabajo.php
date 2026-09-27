@@ -21,6 +21,9 @@ class OrdenTrabajo extends Model
         'equipos'          => 'array',
         'desechos'         => 'array',
         'epp'              => 'array',
+        'cant_procedencia' => 'integer',
+        'cant_procesar'    => 'integer',
+        'cantidad'         => 'integer',
     ];
 
     // -------- Relaciones --------

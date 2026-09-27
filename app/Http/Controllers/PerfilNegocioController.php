@@ -11,7 +11,7 @@ class PerfilNegocioController extends Controller
     public function edit()
     {
         $perfil = PerfilNegocio::firstOrCreate([], [
-            'nombre'           => 'RECICLAJE ENVASES INDUSTRIALES',
+            'nombre'           => 'RECICLAJE DE ENVASES INDUSTRIALES',
             'id_pyme'          => '32442',
             'frase_pdf'        => 'Garantizamos trazabilidad en todos nuestros procesos así protegemos la salud y el ambiente',
             'color_primario'   => '#0B3C74',

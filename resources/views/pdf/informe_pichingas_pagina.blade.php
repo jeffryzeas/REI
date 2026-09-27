@@ -14,7 +14,7 @@
             @if($logo)
                 <img src="{{ $logo }}" style="height:42px;max-width:220px">
             @else
-                <div class="rei-marca" style="color:{{ $azul }}">{{ $p->nombre ?? 'RECICLAJE ENVASES INDUSTRIALES' }}<small style="color:{{ $oro }}">RECOLECTAMOS · RECICLAMOS · REUTILIZAMOS</small></div>
+                <div class="rei-marca" style="color:{{ $azul }}">{{ $p->nombre ?? 'RECICLAJE DE ENVASES INDUSTRIALES' }}<small style="color:{{ $oro }}">RECOLECTAMOS · RECICLAMOS · REUTILIZAMOS</small></div>
             @endif
         </td>
         <td style="width:50%;text-align:right">

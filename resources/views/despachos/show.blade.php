@@ -6,7 +6,7 @@
                 <span class="px-3 py-1 rounded-full text-xs font-bold {{ $despacho->estado === 'completo' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">{{ $despacho->estado === 'completo' ? 'TERMINADO' : 'EN RUTA' }}</span>
             </div>
             <div class="flex items-center gap-2">
-                <a href="{{ route('pdf.despacho', $despacho) }}" target="_blank" class="inline-flex items-center gap-2 bg-azul-800 hover:bg-oro-500 text-white text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="printer" class="size-4"></i> Imprimir PDF</a>
+                <a href="{{ route('pdf.despacho', $despacho) }}" data-despacho-pdf class="inline-flex items-center gap-2 bg-azul-800 hover:bg-oro-500 text-white text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="printer" class="size-4"></i> Imprimir PDF</a>
                 <a href="{{ route('despachos.llenar', $despacho) }}" class="inline-flex items-center gap-2 bg-oro-500 hover:bg-oro-700 text-white text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="clipboard-pen" class="size-4"></i> Llenar</a>
                 <a href="{{ route('despachos.edit', $despacho) }}" class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-50 text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="pencil" class="size-4"></i> Editar</a>
                 <a href="{{ route('despachos.index') }}" class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-50 text-sm px-4 py-2 rounded-lg"><i data-lucide="arrow-left" class="size-4"></i> Volver</a>

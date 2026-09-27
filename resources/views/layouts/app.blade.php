@@ -12,7 +12,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="csrf-token" content="{{ csrf_token() }}">
-<title>{{ $title ?? 'Sistema REI' }} · {{ $perfil->nombre ?? 'Reciclaje Envases Industriales' }}</title>
+<title>{{ $title ?? 'Sistema REI' }} · {{ $perfil->nombre ?? 'Reciclaje de Envases Industriales' }}</title>
 @php $favi = (!empty($perfil->logo) && \Illuminate\Support\Facades\Storage::disk('public')->exists($perfil->logo)) ? asset('storage/'.$perfil->logo) : null; @endphp
 @if($favi)<link rel="icon" href="{{ $favi }}">@endif
 
@@ -207,6 +207,63 @@
 </div>
 
 <script>
+
+
+    // ===== PDF individual de Orden de Trabajo: diseño HTML exacto en 2 páginas =====
+    (function(){
+        let iframeOrdenPdf = null;
+        let timerOrdenPdf = null;
+
+        function limpiarOrdenPdf(){
+            clearTimeout(timerOrdenPdf);
+            timerOrdenPdf = null;
+            if (iframeOrdenPdf) { iframeOrdenPdf.remove(); iframeOrdenPdf = null; }
+        }
+
+        document.addEventListener('click', function(e){
+            const enlace = e.target.closest ? e.target.closest('[data-orden-pdf]') : null;
+            if (!enlace) return;
+            e.preventDefault();
+
+            limpiarOrdenPdf();
+            Swal.fire({
+                title:'Generando PDF…', text:'Preparando las 2 páginas de la Orden de Trabajo',
+                allowOutsideClick:false, allowEscapeKey:false, showConfirmButton:false,
+                didOpen:() => Swal.showLoading()
+            });
+
+            iframeOrdenPdf = document.createElement('iframe');
+            iframeOrdenPdf.src = enlace.href;
+            iframeOrdenPdf.setAttribute('aria-hidden','true');
+            iframeOrdenPdf.style.position='fixed';
+            iframeOrdenPdf.style.width='1px';
+            iframeOrdenPdf.style.height='1px';
+            iframeOrdenPdf.style.opacity='0';
+            iframeOrdenPdf.style.pointerEvents='none';
+            iframeOrdenPdf.style.border='0';
+            iframeOrdenPdf.style.left='-9999px';
+            document.body.appendChild(iframeOrdenPdf);
+
+            timerOrdenPdf = setTimeout(function(){
+                limpiarOrdenPdf();
+                Swal.fire({icon:'warning', title:'No se pudo generar', text:'La generación del PDF tardó demasiado. Inténtalo nuevamente.', confirmButtonColor:'#0B3C74'});
+            }, 60000);
+        }, true);
+
+        window.addEventListener('message', function(e){
+            if (e.origin !== window.location.origin || !e.data || !e.data.type) return;
+            if (e.data.type === 'rei-orden-pdf-ok') {
+                limpiarOrdenPdf();
+                Swal.close();
+            }
+            if (e.data.type === 'rei-orden-pdf-error') {
+                const mensaje = e.data.message || 'No se pudo generar el PDF.';
+                limpiarOrdenPdf();
+                Swal.fire({icon:'warning', title:'No se pudo generar', text:mensaje, confirmButtonColor:'#0B3C74'});
+            }
+        });
+    })();
+
     document.addEventListener('DOMContentLoaded', function(){
         if (window.lucide) window.lucide.createIcons();
     });
@@ -346,6 +403,126 @@
             }
         });
     })();
+
+
+    // ===== PDF individual de Despacho: diseño HTML exacto y descarga sin cambiar de página =====
+    (function(){
+        let iframeDespachoPdf = null;
+        let timerDespachoPdf = null;
+
+        function limpiarDespachoPdf(){
+            clearTimeout(timerDespachoPdf);
+            timerDespachoPdf = null;
+            if (iframeDespachoPdf) {
+                iframeDespachoPdf.remove();
+                iframeDespachoPdf = null;
+            }
+        }
+
+        document.addEventListener('click', function(e){
+            const enlace = e.target.closest ? e.target.closest('[data-despacho-pdf]') : null;
+            if (!enlace) return;
+            e.preventDefault();
+
+            limpiarDespachoPdf();
+            Swal.fire({
+                title:'Generando PDF…',
+                text:'Preparando el diseño del despacho',
+                allowOutsideClick:false,
+                allowEscapeKey:false,
+                showConfirmButton:false,
+                didOpen:() => Swal.showLoading()
+            });
+
+            iframeDespachoPdf = document.createElement('iframe');
+            iframeDespachoPdf.src = enlace.href;
+            iframeDespachoPdf.setAttribute('aria-hidden','true');
+            iframeDespachoPdf.style.position='fixed';
+            iframeDespachoPdf.style.width='1px';
+            iframeDespachoPdf.style.height='1px';
+            iframeDespachoPdf.style.opacity='0';
+            iframeDespachoPdf.style.pointerEvents='none';
+            iframeDespachoPdf.style.border='0';
+            iframeDespachoPdf.style.left='-9999px';
+            document.body.appendChild(iframeDespachoPdf);
+
+            timerDespachoPdf = setTimeout(function(){
+                limpiarDespachoPdf();
+                Swal.fire({icon:'warning', title:'No se pudo generar', text:'La generación del PDF tardó demasiado. Inténtalo nuevamente.', confirmButtonColor:'#0B3C74'});
+            }, 45000);
+        }, true);
+
+        window.addEventListener('message', function(e){
+            if (e.origin !== window.location.origin || !e.data || !e.data.type) return;
+            if (e.data.type === 'rei-despacho-pdf-ok') {
+                limpiarDespachoPdf();
+                Swal.close();
+            }
+            if (e.data.type === 'rei-despacho-pdf-error') {
+                const mensaje = e.data.message || 'No se pudo generar el PDF.';
+                limpiarDespachoPdf();
+                Swal.fire({icon:'warning', title:'No se pudo generar', text:mensaje, confirmButtonColor:'#0B3C74'});
+            }
+        });
+    })();
+
+
+    // ===== PDF individual de Certificado: diseño HTML exacto y descarga sin cambiar de página =====
+    (function(){
+        let iframeCertPdf = null;
+        let timerCertPdf = null;
+
+        function limpiarCertPdf(){
+            clearTimeout(timerCertPdf);
+            timerCertPdf = null;
+            if (iframeCertPdf) { iframeCertPdf.remove(); iframeCertPdf = null; }
+        }
+
+        document.addEventListener('click', function(e){
+            const enlace = e.target.closest ? e.target.closest('[data-certificado-pdf]') : null;
+            if (!enlace) return;
+            e.preventDefault();
+
+            limpiarCertPdf();
+            Swal.fire({
+                title:'Generando PDF…', text:'Preparando el diseño del certificado',
+                allowOutsideClick:false, allowEscapeKey:false, showConfirmButton:false,
+                didOpen:() => Swal.showLoading()
+            });
+
+            iframeCertPdf = document.createElement('iframe');
+            iframeCertPdf.src = enlace.href;
+            iframeCertPdf.setAttribute('aria-hidden','true');
+            iframeCertPdf.style.position='fixed';
+            iframeCertPdf.style.width='1px';
+            iframeCertPdf.style.height='1px';
+            iframeCertPdf.style.opacity='0';
+            iframeCertPdf.style.pointerEvents='none';
+            iframeCertPdf.style.border='0';
+            iframeCertPdf.style.left='-9999px';
+            document.body.appendChild(iframeCertPdf);
+
+            timerCertPdf = setTimeout(function(){
+                limpiarCertPdf();
+                Swal.fire({icon:'warning', title:'No se pudo generar', text:'La generación del PDF tardó demasiado. Inténtalo nuevamente.', confirmButtonColor:'#0B3C74'});
+            }, 45000);
+        }, true);
+
+        window.addEventListener('message', function(e){
+            if (e.origin !== window.location.origin || !e.data || !e.data.type) return;
+            if (e.data.type === 'rei-certificado-pdf-ok') {
+                limpiarCertPdf();
+                Swal.close();
+            }
+            if (e.data.type === 'rei-certificado-pdf-error') {
+                const mensaje = e.data.message || 'No se pudo generar el PDF.';
+                limpiarCertPdf();
+                Swal.fire({icon:'warning', title:'No se pudo generar', text:mensaje, confirmButtonColor:'#0B3C74'});
+            }
+        });
+    })();
+
+
 
     document.addEventListener('DOMContentLoaded', function(){
         @if(session('ok'))

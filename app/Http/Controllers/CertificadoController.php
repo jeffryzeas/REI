@@ -78,7 +78,8 @@ class CertificadoController extends Controller
             'fecha_entrega'    => 'nullable|date',
             'tipo_envase'      => 'nullable|string',
             'capacidad'        => 'nullable|string',
-            'cantidad'         => 'nullable|string|max:255',
+            'cantidad'              => 'nullable|integer|min:0',
+            'cantidad_comentario'   => 'nullable|string|max:255',
             'declaracion'      => 'nullable|string',
             'estado'           => 'required|in:pendiente,emitido',
         ]);

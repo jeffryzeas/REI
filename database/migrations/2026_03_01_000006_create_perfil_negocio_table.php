@@ -10,7 +10,7 @@ return new class extends Migration
     {
         Schema::create('perfil_negocio', function (Blueprint $table) {
             $table->id();
-            $table->string('nombre')->default('RECICLAJE ENVASES INDUSTRIALES');
+            $table->string('nombre')->default('RECICLAJE DE ENVASES INDUSTRIALES');
             $table->string('id_pyme')->nullable()->default('32442');
             $table->string('direccion')->nullable();
             $table->string('telefono')->nullable();

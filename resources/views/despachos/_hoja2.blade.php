@@ -5,13 +5,17 @@
 
 <div class="rounded-xl border-2 border-oro-500/40 bg-oro-500/5 p-4 mb-6">
     <h3 class="flex items-center gap-2 text-sm font-bold uppercase text-azul-800 mb-3"><i data-lucide="package-check" class="size-4"></i> Cantidad entregada</h3>
-    <div class="grid md:grid-cols-2 gap-4 items-end">
+    <div class="grid md:grid-cols-2 gap-4">
         <div>
-            <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad entregada / detalle</label>
-            <input type="text" name="cantidad" value="{{ old('cantidad', $despacho->ordenTrabajo->cantidad ?? '') }}" placeholder="Ej. 20 unidades · 2 con observación" maxlength="255" class="w-full rounded-lg border-gray-300 focus:border-azul-600 focus:ring-azul-600">
+            <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
+            <input type="number" min="0" step="1" name="cantidad" value="{{ old('cantidad', $despacho->ordenTrabajo->cantidad ?? '') }}" placeholder="Ej. 20" class="w-full rounded-lg border-gray-300 focus:border-azul-600 focus:ring-azul-600">
         </div>
-        <p class="text-xs text-gray-500">Acepta cantidad y comentario. Este mismo texto pasa a la Orden de Trabajo y al Certificado.</p>
+        <div>
+            <label class="block text-sm font-medium text-gray-700 mb-1">Comentario</label>
+            <input type="text" name="cantidad_comentario" value="{{ old('cantidad_comentario', $despacho->ordenTrabajo->cantidad_comentario ?? '') }}" placeholder="Ej. tambores entregados, 2 con observación" maxlength="255" class="w-full rounded-lg border-gray-300 focus:border-azul-600 focus:ring-azul-600">
+        </div>
     </div>
+    <p class="text-xs text-gray-500 mt-2">El número y el comentario se guardan por separado. El comentario se imprime exactamente como lo escribas; no se agrega “unidades” automáticamente.</p>
 </div>
 
 <h3 class="flex items-center gap-2 text-sm font-bold uppercase text-azul-800 border-b pb-2 mb-3"><i data-lucide="clipboard-check" class="size-4"></i> Verificación de calidad</h3>
@@ -58,6 +62,6 @@
     <label class="cursor-pointer"><input type="radio" name="estado" value="parcial" class="peer sr-only" @checked($estAct === 'parcial')><span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 border-gray-200 text-gray-600 peer-checked:border-amber-400 peer-checked:bg-amber-50 peer-checked:text-amber-700 font-semibold"><i data-lucide="truck" class="size-4"></i> En ruta (parcial)</span></label>
     <label class="cursor-pointer"><input type="radio" name="estado" value="completo" class="peer sr-only" @checked($estAct === 'completo')><span class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg border-2 border-gray-200 text-gray-600 peer-checked:border-emerald-500 peer-checked:bg-emerald-50 peer-checked:text-emerald-700 font-semibold"><i data-lucide="check-circle-2" class="size-4"></i> Terminado (completo)</span></label>
 </div>
-<p class="text-xs text-gray-500 mb-6">Al marcar <strong>Terminado</strong>, el Certificado queda emitido con la cantidad/detalle ingresado. La Orden de Trabajo se finaliza por separado desde su propio botón <strong>Finalizar proceso</strong>.</p>
+<p class="text-xs text-gray-500 mb-6">Al marcar <strong>Terminado</strong>, el Certificado queda emitido con la cantidad y comentario ingresados. La Orden de Trabajo se finaliza por separado desde su propio botón <strong>Finalizar proceso</strong>.</p>
 
 <div class="flex justify-end gap-3"><a href="{{ route('despachos.show', $despacho) }}" class="px-4 py-2 text-gray-600 hover:text-gray-800">Cancelar</a><button class="inline-flex items-center gap-2 px-6 py-2.5 bg-azul-800 hover:bg-oro-500 text-white rounded-lg font-semibold"><i data-lucide="save" class="size-4"></i> Guardar</button></div>

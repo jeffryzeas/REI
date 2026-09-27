@@ -6,147 +6,202 @@
     $p = $perfil ?? \App\Models\PerfilNegocio::actual();
     $azul = $p->color_primario ?: '#0B3C74';
     $oro  = $p->color_secundario ?: '#c9971f';
+    $grisBorde = '#d9e1ea';
+    $grisTexto = '#5a6776';
+    $azulSuave = '#eef4fb';
     $logo = (!empty($p->logo) && file_exists(public_path('storage/'.$p->logo))) ? public_path('storage/'.$p->logo) : null;
     $logoPyme = (!empty($p->logo_pyme) && file_exists(public_path('storage/'.$p->logo_pyme))) ? public_path('storage/'.$p->logo_pyme) : null;
     $ot = $despacho->ordenTrabajo;
     $cert = optional($ot)->certificados->first();
     $verif = $despacho->verificacion ?? [];
+    $ccod = $cert ? ($cert->codigo ?: ($cert->consecutivo ?: null)) : null;
 @endphp
 <style>
-    @page { margin: 16mm 15mm; }
-    body { font-family: sans-serif; color:#111; font-size:13px; }
-    .encab { width:100%; }
-    .encab td { vertical-align:middle; height:64px; }
-    .ph { border:1px dashed #cfd6df; color:#b6bec9; font-size:9px; text-align:center; padding:20px 0; display:inline-block; }
-    .rule1 { border-bottom:2.4px solid {{ $azul }}; margin-top:8px; }
-    .rule2 { border-bottom:1px solid {{ $oro }}; margin-top:2px; margin-bottom:8px; }
-    .doc-tit { font-weight:bold; font-size:19px; color:#111; margin-top:8px; }
-    .meta { font-size:12px; color:#222; line-height:1.7; margin-top:6px; }
-    .meta b { color:#111; }
-    .bigh { font-weight:bold; font-size:18px; color:#111; letter-spacing:.5px; margin:24px 0 12px; }
-    .sec { font-weight:bold; font-size:14px; color:{{ $azul }}; margin:22px 0 8px; }
-    .secline { border-bottom:1.4px solid {{ $oro }}; width:52px; margin-bottom:10px; }
-    table.datos { width:100%; border-collapse:collapse; }
-    table.datos td { padding:9px 4px; font-size:13px; border-bottom:1px solid #eef1f5; }
-    table.datos td.k { color:#111; width:40%; }
-    table.datos td.v { color:#000; font-weight:bold; }
-    table.verif { width:100%; border-collapse:collapse; margin-top:4px; }
-    table.verif th { background:#f4f7fb; color:#111; font-weight:bold; text-align:left; padding:9px; border:1px solid #dce4ef; font-size:12px; }
-    table.verif td { padding:11px 8px; border:1px solid #e6ebf2; font-size:12.5px; }
-    .chk { text-align:center; font-weight:bold; width:46px; }
-    table.aprob { width:100%; margin-top:14px; }
-    table.aprob td { width:33%; padding:0 10px; vertical-align:top; }
-    .frol-top { font-weight:bold; font-size:13px; color:#111; margin-bottom:6px; }
-    .fnombre { font-size:12px; color:#111; margin-bottom:0; }
-    .firma-wrap { margin-top:18px; }
-    .firma-cel { border-bottom:1px solid #222; height:28px; font-size:1px; }
-    .firma-lbl { text-align:center; font-size:11px; color:#333; margin-top:6px; }
+    @page { margin: 14mm 14mm 16mm 14mm; }
+    body { font-family: sans-serif; color:#17212b; font-size:11px; }
+    .header { width:100%; border-collapse:collapse; }
+    .header td { vertical-align:middle; }
+    .logo-l { width:18%; }
+    .brand { width:64%; text-align:center; }
+    .logo-r { width:18%; text-align:right; }
+    .ph { border:1px dashed #cfd6df; color:#b6bec9; font-size:9px; text-align:center; padding:18px 0; border-radius:6px; display:inline-block; }
+    .brand-name { font-size:18px; font-weight:bold; color:{{ $azul }}; letter-spacing:.7px; }
+    .brand-sub { font-size:10px; color:{{ $grisTexto }}; margin-top:3px; }
+    .rule1 { border-bottom:2.2px solid {{ $azul }}; margin-top:6px; }
+    .rule2 { border-bottom:1px solid {{ $oro }}; margin-top:2px; margin-bottom:10px; }
+    .doc-banner { width:100%; border-collapse:collapse; margin-bottom:12px; }
+    .doc-banner td { border:1px solid {{ $grisBorde }}; background:{{ $azulSuave }}; padding:10px 12px; }
+    .doc-title { font-size:17px; font-weight:bold; color:{{ $azul }}; }
+    .doc-sub { font-size:10px; color:#475569; margin-top:2px; }
+    .doc-meta { text-align:right; font-size:10.5px; color:#334155; line-height:1.5; }
+    .section { margin-top:14px; }
+    .section-title { font-size:12.5px; font-weight:bold; color:{{ $azul }}; margin-bottom:7px; }
+    .section-line { border-bottom:1px solid {{ $oro }}; width:56px; margin-bottom:9px; }
+    table.meta-grid { width:100%; border-collapse:collapse; }
+    table.meta-grid td { border:1px solid {{ $grisBorde }}; padding:8px 9px; }
+    table.meta-grid td.label { width:22%; background:#f8fafc; color:#425164; font-weight:bold; }
+    table.meta-grid td.value { width:28%; font-weight:bold; }
+    table.full { width:100%; border-collapse:collapse; }
+    table.full th { background:{{ $azul }}; color:#fff; font-size:10.5px; text-align:left; padding:8px 9px; }
+    table.full td { border:1px solid {{ $grisBorde }}; padding:9px; font-size:10.8px; vertical-align:top; }
+    .chk { text-align:center; width:42px; font-weight:bold; }
+    .note-box { border:1px solid {{ $grisBorde }}; background:#fbfcfe; padding:8px 10px; color:#334155; font-size:10.5px; }
+    .page-break { page-break-before: always; }
+    .sig-table { width:100%; border-collapse:collapse; margin-top:18px; }
+    .sig-table td { width:33.33%; padding:0 10px; text-align:center; vertical-align:top; }
+    .sig-top { font-weight:bold; font-size:11px; color:#1f2937; margin-bottom:6px; }
+    .sig-name { font-size:10.5px; color:#111827; }
+    .sig-space { height:28px; }
+    .sig-line { border-top:1px solid #111827; height:8px; }
+    .sig-lbl { font-size:10px; color:#6b7280; }
 </style>
 </head>
 <body>
-
-{{-- ===================== HOJA 1 ===================== --}}
-<table class="encab"><tr>
-    <td style="width:50%; text-align:left">
-        @if($logo)<img src="{{ $logo }}" style="height:58px">@else<div class="ph" style="width:150px">LOGO EMPRESA</div>@endif
-    </td>
-    <td style="width:50%; text-align:right">
-        @if($logoPyme)<img src="{{ $logoPyme }}" style="height:58px">@else<div class="ph" style="width:110px">LOGO PYME</div>@endif
-    </td>
-</tr></table>
-<div class="rule1"></div>
-<div class="rule2"></div>
-
-<div class="doc-tit">Registro de Despacho de Envases</div>
-<div class="meta">
-    <b>Código:</b> {{ $despacho->codigo ?? 'FR001' }} &nbsp;&nbsp; <b>Versión:</b> 1.0<br>
-    <b>Proceso:</b> Despacho de Producto Terminado<br>
-    <b>Empresa:</b> {{ $p->nombre ?? 'Reciclaje Envases Industriales' }}
-</div>
-
-<div class="bigh">REGISTRO DE DESPACHO</div>
-
-<div class="sec">1. Información General</div><div class="secline"></div>
-<table class="datos">
-    <tr><td class="k">N.º de Registro:</td>       <td class="v">{{ $despacho->numero }}</td></tr>
-    <tr><td class="k">Fecha:</td>                 <td class="v">{{ optional($despacho->fecha)->format('d-m-Y') }}</td></tr>
-    <tr><td class="k">Hora de salida:</td>        <td class="v">{{ $despacho->hora_salida ?? '' }}</td></tr>
-    <tr><td class="k">Orden de Trabajo (OT):</td> <td class="v">{{ $ot->numero ?? '' }}</td></tr>
-    <tr><td class="k">Factura N.º:</td>           <td class="v">{{ $despacho->factura ?? '' }}</td></tr>
-    <tr><td class="k">Orden de compra:</td>       <td class="v">{{ $despacho->orden_compra ?? '' }}</td></tr>
-    <tr><td class="k">Cliente:</td>               <td class="v">{{ $despacho->cliente ?? '' }}</td></tr>
-    <tr><td class="k">Contacto del cliente:</td>  <td class="v">{{ $despacho->contacto ?? '' }}</td></tr>
-    <tr><td class="k">Teléfono:</td>              <td class="v">{{ $despacho->telefono ?? '' }}</td></tr>
-    <tr><td class="k">Dirección de entrega:</td>  <td class="v">{{ $despacho->direccion_entrega ?? '' }}</td></tr>
-</table>
-
-<div class="sec">2. Detalle transporte</div><div class="secline"></div>
-<table class="datos">
-    <tr><td class="k">Transportista:</td>     <td class="v">{{ $despacho->transportista ?? '' }}</td></tr>
-    <tr><td class="k">Placa del vehículo:</td><td class="v">{{ $despacho->placa ?? '' }}</td></tr>
-    <tr><td class="k">Conductor:</td>         <td class="v">{{ $despacho->conductor ?? '' }}</td></tr>
-</table>
-
-{{-- ===================== HOJA 2 ===================== --}}
-<div style="page-break-before:always"></div>
-
-<table class="encab"><tr>
-    <td style="width:50%; text-align:left">
-        @if($logo)<img src="{{ $logo }}" style="height:58px">@else<div class="ph" style="width:150px">LOGO EMPRESA</div>@endif
-    </td>
-    <td style="width:50%; text-align:right">
-        @if($logoPyme)<img src="{{ $logoPyme }}" style="height:58px">@else<div class="ph" style="width:110px">LOGO PYME</div>@endif
-    </td>
-</tr></table>
-<div class="rule1"></div>
-<div class="rule2"></div>
-
-<div class="sec">3. Verificación de Calidad Antes del Despacho</div><div class="secline"></div>
-<table class="verif">
-    <tr><th style="width:48%">Requisito</th><th class="chk">Sí</th><th class="chk">No</th><th>Observaciones</th></tr>
-    @foreach (\App\Models\Despacho::listaRequisitos() as $i => $req)
-        @php $v = $verif[$i] ?? []; $m = $v['si'] ?? null; @endphp
-        <tr>
-            <td>{{ $req }}</td>
-            <td class="chk">{{ ($m === '1' || $m === 1) ? 'X' : '' }}</td>
-            <td class="chk">{{ ($m === '0' || $m === 0) ? 'X' : '' }}</td>
-            <td>{{ $v['obs'] ?? '' }}</td>
-        </tr>
-    @endforeach
-</table>
-
-<div class="sec">4. Documentos Entregados</div><div class="secline"></div>
-@php $ccod = $cert ? ($cert->codigo ?: ($cert->consecutivo ?: null)) : null; @endphp
-<table class="verif">
-    <tr><th style="width:76%">Documento</th><th class="chk">Sí</th><th class="chk">No</th></tr>
+<table class="header">
     <tr>
-        <td>Certificado de Reacondicionamiento ({{ $ccod ?: 'CRI' }})</td>
-        <td class="chk">{{ $despacho->doc_certificado ? 'X' : '' }}</td>
-        <td class="chk"></td>
+        <td class="logo-l">@if($logo)<img src="{{ $logo }}" style="height:56px; max-width:120px;">@else<div class="ph" style="width:120px;">LOGO EMPRESA</div>@endif</td>
+        <td class="brand">
+            <div class="brand-name">{{ strtoupper($p->nombre ?? 'RECICLAJE DE ENVASES INDUSTRIALES') }}</div>
+            <div class="brand-sub">Proceso de despacho y entrega de producto terminado</div>
+        </td>
+        <td class="logo-r">@if($logoPyme)<img src="{{ $logoPyme }}" style="height:56px; max-width:100px;">@else<div class="ph" style="width:92px;">LOGO PYME</div>@endif</td>
+    </tr>
+</table>
+<div class="rule1"></div>
+<div class="rule2"></div>
+
+<table class="doc-banner">
+    <tr>
+        <td style="width:70%">
+            <div class="doc-title">REGISTRO DE DESPACHO DE ENVASES</div>
+            <div class="doc-sub">Documento de control para salida y entrega al cliente</div>
+        </td>
+        <td style="width:30%" class="doc-meta">
+            <b>Código:</b> {{ $despacho->codigo ?? 'FR001' }}<br>
+            <b>Versión:</b> 1.0<br>
+            <b>Proceso:</b> Despacho de Producto Terminado
+        </td>
     </tr>
 </table>
 
-<div class="sec">6. Aprobaciones</div><div class="secline"></div>
-<table class="aprob"><tr>
-    <td style="width:33.33%">
-        <div class="frol-top">Reciclaje Envases (Gerente)</div>
-        <div class="fnombre">Nombre: {{ $despacho->firma_reciclaje ?? '' }}</div>
-        <div class="firma-wrap"><table style="width:100%"><tr><td class="firma-cel">&nbsp;</td></tr></table></div>
-        <div class="firma-lbl">Firma</div>
-    </td>
-    <td style="width:33.33%">
-        <div class="frol-top">Cliente (recibe)</div>
-        <div class="fnombre">Nombre: {{ $despacho->firma_cliente ?? '' }}</div>
-        <div class="firma-wrap"><table style="width:100%"><tr><td class="firma-cel">&nbsp;</td></tr></table></div>
-        <div class="firma-lbl">Firma</div>
-    </td>
-    <td style="width:33.34%">
-        <div class="frol-top">Chofer</div>
-        <div class="fnombre">Nombre: {{ $despacho->firma_chofer ?? '' }}</div>
-        <div class="firma-wrap"><table style="width:100%"><tr><td class="firma-cel">&nbsp;</td></tr></table></div>
-        <div class="firma-lbl">Firma</div>
-    </td>
-</tr></table>
+<div class="section">
+    <div class="section-title">1. Información general</div>
+    <div class="section-line"></div>
+    <table class="meta-grid">
+        <tr>
+            <td class="label">N.º de Registro</td><td class="value">{{ $despacho->numero }}</td>
+            <td class="label">Fecha</td><td class="value">{{ optional($despacho->fecha)->format('d/m/Y') }}</td>
+        </tr>
+        <tr>
+            <td class="label">Hora de salida</td><td class="value">{{ $despacho->hora_salida ?? '' }}</td>
+            <td class="label">Orden de Trabajo</td><td class="value">{{ $ot->numero ?? '' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Factura N.º</td><td class="value">{{ $despacho->factura ?? '' }}</td>
+            <td class="label">Orden de compra</td><td class="value">{{ $despacho->orden_compra ?? '' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Cliente</td><td class="value">{{ $despacho->cliente ?? '' }}</td>
+            <td class="label">Contacto</td><td class="value">{{ $despacho->contacto ?? '' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Teléfono</td><td class="value">{{ $despacho->telefono ?? '' }}</td>
+            <td class="label">Dirección de entrega</td><td class="value">{{ $despacho->direccion_entrega ?? '' }}</td>
+        </tr>
+    </table>
+</div>
 
+<div class="section">
+    <div class="section-title">2. Transporte</div>
+    <div class="section-line"></div>
+    <table class="meta-grid">
+        <tr>
+            <td class="label">Transportista</td><td class="value">{{ $despacho->transportista ?? '' }}</td>
+            <td class="label">Placa del vehículo</td><td class="value">{{ $despacho->placa ?? '' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Conductor</td><td class="value">{{ $despacho->conductor ?? '' }}</td>
+            <td class="label">Certificado asociado</td><td class="value">{{ $ccod ?: '—' }}</td>
+        </tr>
+    </table>
+</div>
+
+<div class="page-break"></div>
+
+<table class="header">
+    <tr>
+        <td class="logo-l">@if($logo)<img src="{{ $logo }}" style="height:52px; max-width:110px;">@else<div class="ph" style="width:110px;">LOGO EMPRESA</div>@endif</td>
+        <td class="brand"><div class="brand-name" style="font-size:16px;">REGISTRO DE DESPACHO DE ENVASES</div><div class="brand-sub">Continuación del documento</div></td>
+        <td class="logo-r">@if($logoPyme)<img src="{{ $logoPyme }}" style="height:52px; max-width:95px;">@else<div class="ph" style="width:90px;">LOGO PYME</div>@endif</td>
+    </tr>
+</table>
+<div class="rule1"></div>
+<div class="rule2"></div>
+
+<div class="section">
+    <div class="section-title">3. Verificación de calidad antes del despacho</div>
+    <div class="section-line"></div>
+    <table class="full">
+        <tr>
+            <th style="width:48%">Requisito</th>
+            <th class="chk">Sí</th>
+            <th class="chk">No</th>
+            <th>Observaciones</th>
+        </tr>
+        @foreach (\App\Models\Despacho::listaRequisitos() as $i => $req)
+            @php $v = $verif[$i] ?? []; $m = $v['si'] ?? null; @endphp
+            <tr>
+                <td>{{ $req }}</td>
+                <td class="chk">{{ ($m === '1' || $m === 1) ? 'X' : '' }}</td>
+                <td class="chk">{{ ($m === '0' || $m === 0) ? 'X' : '' }}</td>
+                <td>{{ $v['obs'] ?? '' }}</td>
+            </tr>
+        @endforeach
+    </table>
+</div>
+
+<div class="section">
+    <div class="section-title">4. Documentos entregados</div>
+    <div class="section-line"></div>
+    <table class="full">
+        <tr><th style="width:76%">Documento</th><th class="chk">Sí</th><th class="chk">No</th></tr>
+        <tr>
+            <td>Certificado de Reacondicionamiento ({{ $ccod ?: 'CRI' }})</td>
+            <td class="chk">{{ $despacho->doc_certificado ? 'X' : '' }}</td>
+            <td class="chk">{{ $despacho->doc_certificado ? '' : 'X' }}</td>
+        </tr>
+    </table>
+    <div class="note-box" style="margin-top:8px;">Este documento respalda la entrega del producto reacondicionado al cliente y su correspondiente verificación previa al despacho.</div>
+</div>
+
+<div class="section">
+    <div class="section-title">5. Firmas de aprobación</div>
+    <div class="section-line"></div>
+    <table class="sig-table">
+        <tr>
+            <td>
+                <div class="sig-top">Reciclaje Envases (Gerente)</div>
+                <div class="sig-name">Nombre: {{ $despacho->firma_reciclaje ?? '' }}</div>
+                <div class="sig-space"></div>
+                <div class="sig-line"></div>
+                <div class="sig-lbl">Firma</div>
+            </td>
+            <td>
+                <div class="sig-top">Cliente (recibe)</div>
+                <div class="sig-name">Nombre: {{ $despacho->firma_cliente ?? '' }}</div>
+                <div class="sig-space"></div>
+                <div class="sig-line"></div>
+                <div class="sig-lbl">Firma</div>
+            </td>
+            <td>
+                <div class="sig-top">Chofer</div>
+                <div class="sig-name">Nombre: {{ $despacho->firma_chofer ?? '' }}</div>
+                <div class="sig-space"></div>
+                <div class="sig-line"></div>
+                <div class="sig-lbl">Firma</div>
+            </td>
+        </tr>
+    </table>
+</div>
 </body>
 </html>

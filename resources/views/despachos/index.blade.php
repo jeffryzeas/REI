@@ -41,7 +41,7 @@
                             <div class="flex items-center gap-3">
                                 <a href="{{ route('despachos.show', $d) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-azul-800 hover:text-oro-700" title="Ver"><i data-lucide="eye" class="size-3.5"></i> Ver</a>
                                 <a href="{{ route('despachos.llenar', $d) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-azul-800" title="Llenar"><i data-lucide="clipboard-pen" class="size-3.5"></i> Llenar</a>
-                                <a href="{{ route('pdf.despacho', $d) }}" target="_blank" class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-azul-800" title="Imprimir"><i data-lucide="printer" class="size-3.5"></i> PDF</a>
+                                <a href="{{ route('pdf.despacho', $d) }}" data-despacho-pdf class="inline-flex items-center gap-1 text-xs font-semibold text-gray-500 hover:text-azul-800" title="Imprimir"><i data-lucide="printer" class="size-3.5"></i> PDF</a>
                                 @if(auth()->user()->esAdmin())<form action="{{ route('despachos.destroy', $d) }}" method="POST" data-confirm="¿Eliminar?">@csrf @method('DELETE')<button class="inline-flex items-center gap-1 text-xs font-semibold text-red-500 hover:text-red-700" title="Eliminar"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
                             </div>
                         </td>

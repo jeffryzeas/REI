@@ -181,8 +181,11 @@ Route::middleware('auth')->group(function () {
 
     // PDFs (mPDF)
     Route::get('pdf/orden/{orden}', [PdfController::class, 'orden'])->name('pdf.orden');
+    Route::post('pdf/orden/{orden}/imagen', [PdfController::class, 'ordenImagen'])->name('pdf.ordenImagen');
     Route::get('pdf/despacho/{despacho}', [PdfController::class, 'despacho'])->name('pdf.despacho');
+    Route::post('pdf/despacho/{despacho}/imagen', [PdfController::class, 'despachoImagen'])->name('pdf.despachoImagen');
     Route::get('pdf/certificado/{certificado}', [PdfController::class, 'certificado'])->name('pdf.certificado');
+    Route::post('pdf/certificado/{certificado}/imagen', [PdfController::class, 'certificadoImagen'])->name('pdf.certificadoImagen');
     Route::get('pdf/etiqueta/{etiqueta}', [PdfController::class, 'etiqueta'])->name('pdf.etiqueta');
 });
 

@@ -109,17 +109,23 @@
         <label class="block text-sm font-medium text-gray-700 mb-1">Capacidad</label>
         <input type="text" name="capacidad" value="{{ old('capacidad', $orden->capacidad) }}" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
     </div>
-    <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Cant. procedencia</label>
-        <input type="text" name="cant_procedencia" maxlength="255" value="{{ old('cant_procedencia', $orden->cant_procedencia) }}" placeholder="Ej. 30 unidades · 2 golpeados" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+    <div class="rounded-lg border border-gray-200 bg-gray-50/60 p-3">
+        <label class="block text-sm font-semibold text-gray-800 mb-1">Cantidad procedencia</label>
+        <input type="number" min="0" step="1" name="cant_procedencia" value="{{ old('cant_procedencia', $orden->cant_procedencia) }}" placeholder="Ej. 30" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <label class="block text-xs font-medium text-gray-600 mt-2 mb-1">Comentario</label>
+        <input type="text" name="cant_procedencia_comentario" maxlength="255" value="{{ old('cant_procedencia_comentario', $orden->cant_procedencia_comentario) }}" placeholder="Ej. tambores recibidos" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
     </div>
-    <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Cant. para procesar</label>
-        <input type="text" name="cant_procesar" maxlength="255" value="{{ old('cant_procesar', $orden->cant_procesar) }}" placeholder="Ej. 25 unidades · separar 1" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+    <div class="rounded-lg border border-gray-200 bg-gray-50/60 p-3">
+        <label class="block text-sm font-semibold text-gray-800 mb-1">Cantidad para procesar</label>
+        <input type="number" min="0" step="1" name="cant_procesar" value="{{ old('cant_procesar', $orden->cant_procesar) }}" placeholder="Ej. 25" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <label class="block text-xs font-medium text-gray-600 mt-2 mb-1">Comentario</label>
+        <input type="text" name="cant_procesar_comentario" maxlength="255" value="{{ old('cant_procesar_comentario', $orden->cant_procesar_comentario) }}" placeholder="Ej. 2 con observación" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
     </div>
-    <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad entregada</label>
-        <input type="text" name="cantidad" maxlength="255" value="{{ old('cantidad', $orden->cantidad) }}" placeholder="Ej. 24 unidades · entrega completa" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+    <div class="rounded-lg border border-gray-200 bg-gray-50/60 p-3">
+        <label class="block text-sm font-semibold text-gray-800 mb-1">Cantidad entregada</label>
+        <input type="number" min="0" step="1" name="cantidad" value="{{ old('cantidad', $orden->cantidad) }}" placeholder="Ej. 24" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <label class="block text-xs font-medium text-gray-600 mt-2 mb-1">Comentario</label>
+        <input type="text" name="cantidad_comentario" maxlength="255" value="{{ old('cantidad_comentario', $orden->cantidad_comentario) }}" placeholder="Ej. entrega completa" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
     </div>
 </div>
 

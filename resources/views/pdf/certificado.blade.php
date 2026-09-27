@@ -6,115 +6,145 @@
     $p = $perfil ?? \App\Models\PerfilNegocio::actual();
     $azul = $p->color_primario ?: '#0B3C74';
     $oro  = $p->color_secundario ?: '#c9971f';
-    $azulClaro = '#2f6fb0';
+    $azulSuave = '#eaf1f8';
+    $grisBorde = '#d9e1ea';
+    $grisTexto = '#5b6776';
     $logo = (!empty($p->logo) && file_exists(public_path('storage/'.$p->logo))) ? public_path('storage/'.$p->logo) : null;
     $logoPyme = (!empty($p->logo_pyme) && file_exists(public_path('storage/'.$p->logo_pyme))) ? public_path('storage/'.$p->logo_pyme) : null;
 @endphp
 <style>
-    @page { margin: 16mm 15mm; }
-    body { font-family: sans-serif; color:#1a1a1a; font-size:12px; }
-
-    /* Cabecera: solo logos */
-    .encab { width:100%; }
-    .encab td { vertical-align:middle; height:66px; }
-    .ph { border:1px dashed #cfd6df; color:#b6bec9; font-size:9px; text-align:center; padding:20px 0; border-radius:6px; }
-
-    .rule1 { border-bottom:2.4px solid {{ $azul }}; margin-top:8px; }
-    .rule2 { border-bottom:1px solid {{ $oro }}; margin-top:2px; }
-
-    .titulo { text-align:center; color:{{ $azul }}; font-weight:bold; font-size:20px; letter-spacing:1.5px; margin-top:30px; }
-    .subt { text-align:center; font-weight:bold; font-size:11px; color:#111; margin-top:4px; letter-spacing:2px; }
-
-    .h2 { color:{{ $azulClaro }}; font-weight:bold; font-size:13px; letter-spacing:.5px; margin:0 0 2px; }
-    .h2line { border-bottom:1.4px solid {{ $oro }}; width:46px; margin-bottom:9px; }
-
-    table.datos { width:100%; border-collapse:collapse; }
-    table.datos td { padding:8px 6px; font-size:13px; border-bottom:1px solid #eef1f5; }
-    table.datos td.k { color:#111; width:36%; letter-spacing:.3px; }
-    table.datos td.v { color:#111; font-weight:bold; }
-
-    table.envases { width:100%; border-collapse:collapse; }
-    table.envases th { color:#111; font-weight:bold; font-size:11px; letter-spacing:.5px; text-align:left; padding:6px; background:#f4f7fb; border-bottom:1px solid #e3e9f1; }
-    table.envases td { padding:9px 6px; font-size:12.5px; border-bottom:1px solid #eef1f5; }
-
-    .decl { font-size:12.5px; line-height:1.7; color:#2a2a2a; text-align:justify; }
-
-    table.firmas { width:100%; }
-    table.firmas td { text-align:center; padding:0 10px; }
-    .frol { font-size:11px; color:#111; margin-top:1px; }
-    .fline { border-top:1px solid #333; padding-top:5px; margin:0 4px; }
-
-    .lema { text-align:center; color:{{ $azul }}; font-style:italic; font-size:11px; line-height:1.6; }
-    .lemaline { border-top:1px solid #e3e9f1; width:180px; margin:0 auto 10px; }
+    @page { margin: 15mm 15mm 17mm 15mm; }
+    body { font-family: sans-serif; color:#17212b; font-size:11.5px; }
+    .header { width:100%; border-collapse:collapse; margin-bottom:8px; }
+    .header td { vertical-align:middle; }
+    .logo-box { width:20%; }
+    .brand-box { width:60%; text-align:center; }
+    .side-box { width:20%; text-align:right; }
+    .ph { border:1px dashed #cfd6df; color:#b6bec9; font-size:9px; text-align:center; padding:18px 0; border-radius:6px; display:inline-block; }
+    .brand-title { font-size:20px; font-weight:bold; color:{{ $azul }}; letter-spacing:.7px; }
+    .brand-sub { font-size:10px; color:{{ $grisTexto }}; margin-top:3px; }
+    .doc-title { margin-top:10px; text-align:center; background:{{ $azulSuave }}; color:{{ $azul }}; border:1px solid {{ $grisBorde }}; padding:10px 14px; border-radius:10px; }
+    .doc-title .main { font-size:18px; font-weight:bold; letter-spacing:1.2px; }
+    .doc-title .sub { font-size:10.5px; color:#49576a; margin-top:4px; }
+    .rule1 { border-bottom:2.3px solid {{ $azul }}; margin-top:6px; }
+    .rule2 { border-bottom:1px solid {{ $oro }}; margin-top:2px; margin-bottom:12px; }
+    .section-title { font-size:12.5px; font-weight:bold; color:{{ $azul }}; margin:18px 0 8px; }
+    .section-line { border-bottom:1px solid {{ $oro }}; width:56px; margin-bottom:10px; }
+    table.grid { width:100%; border-collapse:collapse; }
+    table.grid td, table.grid th { border:1px solid {{ $grisBorde }}; padding:8px 9px; }
+    table.grid td.label { width:28%; background:#f8fafc; color:#415064; font-weight:bold; }
+    table.grid td.value { font-weight:bold; }
+    table.tablex { width:100%; border-collapse:collapse; }
+    table.tablex th { background:{{ $azul }}; color:#fff; padding:8px 9px; font-size:11px; text-align:left; }
+    table.tablex td { border:1px solid {{ $grisBorde }}; padding:9px; font-size:11.5px; }
+    .declare { border:1px solid {{ $grisBorde }}; background:#fbfcfe; padding:12px 13px; line-height:1.75; text-align:justify; }
+    .footer-phrase { margin-top:20px; text-align:center; font-size:10.5px; color:{{ $azul }}; font-style:italic; }
+    .sig-table { width:100%; border-collapse:collapse; margin-top:46px; }
+    .sig-table td { width:33.33%; text-align:center; padding:0 10px; vertical-align:top; }
+    .sig-space { height:38px; }
+    .sig-line { border-top:1px solid #1f2937; height:8px; }
+    .sig-role { font-weight:bold; font-size:11px; color:#374151; }
+    .sig-label { font-size:10px; color:#6b7280; margin-top:4px; }
 </style>
 </head>
 <body>
-
-{{-- Cabecera: solo los dos logos --}}
-<table class="encab"><tr>
-    <td style="width:50%; text-align:left">
-        @if($logo)<img src="{{ $logo }}" style="height:60px">@else<div class="ph" style="width:150px; display:inline-block">LOGO EMPRESA</div>@endif
-    </td>
-    <td style="width:50%; text-align:right">
-        @if($logoPyme)<img src="{{ $logoPyme }}" style="height:60px">@else<div class="ph" style="width:110px; display:inline-block">LOGO PYME</div>@endif
-    </td>
-</tr></table>
+<table class="header">
+    <tr>
+        <td class="logo-box">
+            @if($logo)
+                <img src="{{ $logo }}" style="height:58px; max-width:130px;">
+            @else
+                <div class="ph" style="width:130px;">LOGO EMPRESA</div>
+            @endif
+        </td>
+        <td class="brand-box">
+            <div class="brand-title">{{ strtoupper($p->nombre ?? 'RECICLAJE DE ENVASES INDUSTRIALES') }}</div>
+            <div class="brand-sub">Documento de control y trazabilidad de reacondicionamiento</div>
+        </td>
+        <td class="side-box">
+            @if($logoPyme)
+                <img src="{{ $logoPyme }}" style="height:58px; max-width:110px;">
+            @else
+                <div class="ph" style="width:100px;">LOGO PYME</div>
+            @endif
+        </td>
+    </tr>
+</table>
 <div class="rule1"></div>
 <div class="rule2"></div>
 
-<div class="titulo">CERTIFICADO DE REACONDICIONAMIENTO</div>
-<table align="center" style="width:70px; margin-top:8px"><tr><td style="border-bottom:2px solid {{ $oro }}"></td></tr></table>
-<div class="subt">{{ strtoupper($p->nombre ?? 'RECICLAJE ENVASES INDUSTRIALES') }}</div>
+<div class="doc-title">
+    <div class="main">CERTIFICADO DE REACONDICIONAMIENTO</div>
+    <div class="sub">Control de producto terminado reacondicionado</div>
+</div>
 
-<div style="height:28px"></div>
-
-<table class="datos">
-    <tr><td class="k">Código</td>            <td class="v">{{ $certificado->codigo ?? '—' }}</td></tr>
-    <tr><td class="k">Consecutivo</td>       <td class="v">{{ $certificado->consecutivo }}</td></tr>
-    <tr><td class="k">Cliente</td>           <td class="v">{{ $certificado->cliente ?? '—' }}</td></tr>
-    <tr><td class="k">Orden de Trabajo</td>  <td class="v">{{ $certificado->ordenTrabajo->numero ?? '—' }}</td></tr>
-    <tr><td class="k">Lote</td>              <td class="v">{{ $certificado->lote ?? '—' }}</td></tr>
-    <tr><td class="k">Fecha de Entrega</td>  <td class="v">{{ optional($certificado->fecha_entrega)->format('d/m/Y') }}</td></tr>
-</table>
-
-<div style="height:30px"></div>
-
-<div class="h2">Detalle de Envases</div><div class="h2line"></div>
-<table class="envases">
-    <tr><th style="width:45%">TIPO</th><th style="width:30%">CAPACIDAD</th><th style="width:25%">CANTIDAD</th></tr>
+<div class="section-title">Información general</div>
+<div class="section-line"></div>
+<table class="grid">
     <tr>
-        <td>{{ $certificado->tipo_envase }}</td>
-        <td>{{ $certificado->capacidad }}</td>
-        <td>{{ $certificado->cantidad ?? '________________' }}</td>
+        <td class="label">Código</td>
+        <td class="value">{{ $certificado->codigo ?? '—' }}</td>
+        <td class="label">Consecutivo</td>
+        <td class="value">{{ $certificado->consecutivo ?? '—' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Cliente</td>
+        <td class="value">{{ $certificado->cliente ?? '—' }}</td>
+        <td class="label">Orden de Trabajo</td>
+        <td class="value">{{ $certificado->ordenTrabajo->numero ?? '—' }}</td>
+    </tr>
+    <tr>
+        <td class="label">Lote</td>
+        <td class="value">{{ $certificado->lote ?? '—' }}</td>
+        <td class="label">Fecha de Entrega</td>
+        <td class="value">{{ optional($certificado->fecha_entrega)->format('d/m/Y') }}</td>
     </tr>
 </table>
 
-<div style="height:30px"></div>
+<div class="section-title">Detalle del envase</div>
+<div class="section-line"></div>
+<table class="tablex">
+    <tr>
+        <th style="width:45%">Tipo de Envase</th>
+        <th style="width:30%">Capacidad</th>
+        <th style="width:25%">Cantidad</th>
+    </tr>
+    <tr>
+        <td>{{ $certificado->tipo_envase ?? '' }}</td>
+        <td>{{ $certificado->capacidad ?? '' }}</td>
+        <td>{{ $certificado->cantidad ?? '' }}</td>
+    </tr>
+</table>
 
-<div class="h2">Declaración</div><div class="h2line"></div>
-<div class="decl">{{ $certificado->declaracion ?? 'Se certifica que el lote fue reacondicionado conforme a los procedimientos internos y cumple los requisitos de calidad.' }}</div>
+<div class="section-title">Declaración</div>
+<div class="section-line"></div>
+<div class="declare">
+    {{ $certificado->declaracion ?? 'Se certifica que el lote fue reacondicionado conforme a los procedimientos internos y cumple los requisitos de calidad establecidos para su entrega.' }}
+</div>
 
-<div style="height:80px"></div>
+<table class="sig-table">
+    <tr>
+        <td>
+            <div class="sig-space"></div>
+            <div class="sig-line"></div>
+            <div class="sig-role">Inspector de Calidad</div>
+            <div class="sig-label">Firma</div>
+        </td>
+        <td>
+            <div class="sig-space"></div>
+            <div class="sig-line"></div>
+            <div class="sig-role">Gerente General</div>
+            <div class="sig-label">Firma</div>
+        </td>
+        <td>
+            <div class="sig-space"></div>
+            <div class="sig-line"></div>
+            <div class="sig-role">Recibido por el Cliente</div>
+            <div class="sig-label">Firma</div>
+        </td>
+    </tr>
+</table>
 
-<table class="firmas"><tr>
-    <td style="width:33%">
-        <div style="height:40px"></div>
-        <div class="fline"><div style="height:12px"></div><div class="frol">Inspector de Calidad</div></div>
-    </td>
-    <td style="width:33%">
-        <div style="height:40px"></div>
-        <div class="fline"><div style="height:12px"></div><div class="frol">Gerente General</div></div>
-    </td>
-    <td style="width:33%">
-        <div style="height:40px"></div>
-        <div class="fline"><div style="height:12px"></div><div class="frol">Recibido por el Cliente</div></div>
-    </td>
-</tr></table>
-
-<div style="height:60px"></div>
-
-<div class="lemaline"></div>
-<div class="lema">"{{ $p->frase_pdf ?? 'Garantizamos trazabilidad en todos nuestros procesos así protegemos la salud y el ambiente' }}"</div>
-
+<div class="footer-phrase">"{{ $p->frase_pdf ?? 'Garantizamos trazabilidad en todos nuestros procesos así protegemos la salud y el ambiente' }}"</div>
 </body>
 </html>

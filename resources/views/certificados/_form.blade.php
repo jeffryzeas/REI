@@ -55,7 +55,12 @@
     </div>
     <div>
         <label class="block text-sm font-medium text-gray-700 mb-1">Cantidad</label>
-        <input type="text" name="cantidad" maxlength="255" value="{{ old('cantidad', $certificado->cantidad) }}" placeholder="Ej. 24 unidades · entrega completa" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <input type="number" min="0" step="1" name="cantidad" value="{{ old('cantidad', $certificado->cantidad) }}" placeholder="Ej. 24" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+    </div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Comentario de cantidad</label>
+        <input type="text" name="cantidad_comentario" maxlength="255" value="{{ old('cantidad_comentario', $certificado->cantidad_comentario) }}" placeholder="Ej. tambores entregados" class="w-full rounded-lg border-gray-300 focus:border-blue-500 focus:ring-blue-500">
+        <p class="text-[11px] text-gray-400 mt-1">Se imprime exactamente como lo escribas; no se agrega “unidades” automáticamente.</p>
     </div>
 </div>
 

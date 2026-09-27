@@ -13,6 +13,7 @@ class Certificado extends Model
 
     protected $casts = [
         'fecha_entrega' => 'date',
+        'cantidad'      => 'integer',
     ];
 
     public function ordenTrabajo()

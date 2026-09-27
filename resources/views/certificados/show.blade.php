@@ -6,7 +6,7 @@
                 <span class="px-3 py-1 rounded-full text-xs font-bold {{ $certificado->estado === 'emitido' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700' }}">{{ $certificado->estado === 'emitido' ? 'FINALIZADO' : 'PENDIENTE' }}</span>
             </div>
             <div class="space-x-2">
-                <a href="{{ route('pdf.certificado', $certificado) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-azul-800 hover:bg-oro-500 text-white rounded-lg text-sm font-semibold"><i data-lucide="printer" class="size-4"></i> Imprimir PDF</a>
+                <a href="{{ route('pdf.certificado', $certificado) }}" data-certificado-pdf class="inline-flex items-center gap-2 px-4 py-2 bg-azul-800 hover:bg-oro-500 text-white rounded-lg text-sm font-semibold"><i data-lucide="printer" class="size-4"></i> Imprimir PDF</a>
                 <a href="{{ route('certificados.edit',$certificado) }}" class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 text-sm font-semibold"><i data-lucide="pencil" class="size-4"></i> Editar certificado</a>
                 <a href="{{ route('certificados.index') }}" class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">Volver</a>
             </div>
@@ -16,7 +16,7 @@
         <div class="bg-white rounded-xl shadow-sm p-8 border-t-4 border-blue-600">
             <div class="text-center mb-6">
                 <h3 class="text-lg font-bold text-blue-900">CERTIFICADO DE REACONDICIONAMIENTO</h3>
-                <p class="text-sm text-gray-500">RECICLAJE ENVASES INDUSTRIALES</p>
+                <p class="text-sm text-gray-500">RECICLAJE DE ENVASES INDUSTRIALES</p>
                 <div class="mt-2"><x-badge :color="$certificado->estado === 'emitido' ? 'green' : 'amber'">{{ ucfirst($certificado->estado) }}</x-badge></div>
             </div>
             <dl class="grid md:grid-cols-2 gap-4 text-sm mb-6">
@@ -29,7 +29,7 @@
             </dl>
             <table class="min-w-full text-sm mb-6 border rounded">
                 <thead class="bg-blue-50 text-blue-800"><tr><th class="px-3 py-2 text-left">Tipo</th><th class="px-3 py-2">Capacidad</th><th class="px-3 py-2">Cantidad</th></tr></thead>
-                <tbody><tr><td class="px-3 py-2">{{ $certificado->tipo_envase }}</td><td class="px-3 py-2 text-center">{{ $certificado->capacidad }}</td><td class="px-3 py-2 text-center font-medium">{{ $certificado->cantidad ?? '—' }}</td></tr></tbody>
+                <tbody><tr><td class="px-3 py-2">{{ $certificado->tipo_envase }}</td><td class="px-3 py-2 text-center">{{ $certificado->capacidad }}</td><td class="px-3 py-2 text-center font-medium">{{ $certificado->cantidad ?? '—' }}@if($certificado->cantidad_comentario)<div class="text-xs text-gray-500 mt-0.5">{{ $certificado->cantidad_comentario }}</div>@endif</td></tr></tbody>
             </table>
             <p class="text-sm text-gray-600 italic mb-6">{{ $certificado->declaracion }}</p>
             <div class="grid md:grid-cols-3 gap-4 text-sm text-center pt-6 border-t">

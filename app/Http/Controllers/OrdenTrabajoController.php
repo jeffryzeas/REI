@@ -64,6 +64,15 @@ class OrdenTrabajoController extends Controller
         $viajeAnterior = $orden->numero_viaje;
         $orden->update($data);
 
+        // La cantidad entregada es la misma que utiliza el Certificado vinculado.
+        // Número y comentario se mantienen en columnas separadas.
+        if (array_key_exists('cantidad', $data) || array_key_exists('cantidad_comentario', $data)) {
+            $orden->certificados()->update([
+                'cantidad' => $orden->cantidad,
+                'cantidad_comentario' => $orden->cantidad_comentario,
+            ]);
+        }
+
         // Guardar cambios NO finaliza la OT. Solo reconstruimos códigos si
         // realmente cambió la fecha o el número de viaje.
         $fechaNueva = optional($orden->fresh()->fecha)->format('Y-m-d');
@@ -126,9 +135,12 @@ class OrdenTrabajoController extends Controller
             'codigo_lote'      => 'nullable|string',
             'tipo_envase'      => 'required|in:metalico,plastico,ibc',
             'capacidad'        => 'nullable|string',
-            'cant_procedencia' => 'nullable|string|max:255',
-            'cant_procesar'    => 'nullable|string|max:255',
-            'cantidad'         => 'nullable|string|max:255',
+            'cant_procedencia'            => 'nullable|integer|min:0',
+            'cant_procedencia_comentario' => 'nullable|string|max:255',
+            'cant_procesar'               => 'nullable|integer|min:0',
+            'cant_procesar_comentario'    => 'nullable|string|max:255',
+            'cantidad'                    => 'nullable|integer|min:0',
+            'cantidad_comentario'         => 'nullable|string|max:255',
             'presion_aire'     => 'nullable|string',
             'pintura'          => 'nullable|string',
             'thinner'          => 'nullable|string',

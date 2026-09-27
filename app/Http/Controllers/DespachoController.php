@@ -177,7 +177,8 @@ class DespachoController extends Controller
             'cliente_id' => 'sometimes|required|integer|exists:clientes,id',
             'cliente_contacto_id' => 'sometimes|required|integer|exists:cliente_contactos,id',
             'transporte_id' => 'sometimes|required|integer|exists:transportes,id',
-            'cantidad' => 'nullable|string|max:255',
+            'cantidad' => 'nullable|integer|min:0',
+            'cantidad_comentario' => 'nullable|string|max:255',
             'firma_reciclaje' => 'nullable|string|max:255',
             'estado' => 'required|in:parcial,completo',
         ]);
@@ -187,9 +188,13 @@ class DespachoController extends Controller
             if (!$valido) throw ValidationException::withMessages(['firma_reciclaje' => 'Seleccione personal activo con cargo Gerente General.']);
         }
 
-        $cantidad = $data['cantidad'] ?? null; unset($data['cantidad']);
-        $cantidadFinal = $cantidad ?? optional($despacho->ordenTrabajo)->cantidad;
-        if ($data['estado'] === 'completo' && ($cantidadFinal === null || trim((string)$cantidadFinal) === '')) {
+        $cantidadPresente = $request->has('cantidad');
+        $comentarioCantidadPresente = $request->has('cantidad_comentario');
+        $cantidad = $data['cantidad'] ?? null;
+        $cantidadComentario = $data['cantidad_comentario'] ?? null;
+        unset($data['cantidad'], $data['cantidad_comentario']);
+        $cantidadFinal = $cantidadPresente ? $cantidad : optional($despacho->ordenTrabajo)->cantidad;
+        if ($data['estado'] === 'completo' && ($cantidadFinal === null || $cantidadFinal === '')) {
             return back()->withErrors(['cantidad' => 'Para marcar el despacho como TERMINADO, primero ingrese la cantidad entregada.'])->withInput();
         }
 
@@ -218,7 +223,7 @@ class DespachoController extends Controller
         $data['verificacion'] = $request->input('verificacion', $despacho->verificacion ?? []);
         $data['doc_certificado'] = $request->has('doc_certificado') ? $request->boolean('doc_certificado') : $despacho->doc_certificado;
 
-        DB::transaction(function () use ($despacho, $data, $cantidad, $request) {
+        DB::transaction(function () use ($despacho, $data, $cantidad, $cantidadComentario, $cantidadPresente, $comentarioCantidadPresente, $request) {
             $despacho->update($data);
             $orden = $despacho->ordenTrabajo;
             if (!$orden) return;
@@ -239,9 +244,16 @@ class DespachoController extends Controller
                 $orden->certificados()->update(['recibido_cliente_contacto_id' => $despacho->cliente_contacto_id, 'recibido_cliente' => $despacho->firma_cliente]);
             }
 
-            if ($cantidad !== null) {
-                $orden->update(['cantidad' => $cantidad]);
-                $orden->certificados()->update(['cantidad' => $cantidad]);
+            if ($cantidadPresente || $comentarioCantidadPresente) {
+                $orden->update([
+                    'cantidad' => $cantidadPresente ? $cantidad : $orden->cantidad,
+                    'cantidad_comentario' => $comentarioCantidadPresente ? $cantidadComentario : $orden->cantidad_comentario,
+                ]);
+                $orden->refresh();
+                $orden->certificados()->update([
+                    'cantidad' => $orden->cantidad,
+                    'cantidad_comentario' => $orden->cantidad_comentario,
+                ]);
             }
             if ($despacho->estado === 'completo') {
                 // El Despacho puede terminar independientemente. La Orden de Trabajo
@@ -275,7 +287,7 @@ class DespachoController extends Controller
         $callback = function () use ($despachos) {
             $out = fopen('php://output', 'w');
             fprintf($out, chr(0xEF) . chr(0xBB) . chr(0xBF)); // BOM UTF-8 para Excel
-            fputcsv($out, ['Registro', 'Código', 'Viaje', 'Fecha', 'Cliente', 'Factura', 'Orden compra', 'OT', 'Lote', 'Transportista', 'Conductor', 'Placa', 'Cantidad', 'Estado']);
+            fputcsv($out, ['Registro', 'Código', 'Viaje', 'Fecha', 'Cliente', 'Factura', 'Orden compra', 'OT', 'Lote', 'Transportista', 'Conductor', 'Placa', 'Cantidad', 'Comentario cantidad', 'Estado']);
             foreach ($despachos as $d) {
                 fputcsv($out, [
                     $d->numero, $d->codigo, $d->numero_viaje,
@@ -283,7 +295,7 @@ class DespachoController extends Controller
                     $d->cliente, $d->factura, $d->orden_compra,
                     $d->ordenTrabajo->numero ?? '', $d->ordenTrabajo->codigo_lote ?? '',
                     $d->transportista, $d->conductor, $d->placa,
-                    $d->ordenTrabajo->cantidad ?? '',
+                    $d->ordenTrabajo->cantidad ?? '', $d->ordenTrabajo->cantidad_comentario ?? '',
                     $d->estado === 'completo' ? 'Terminado' : 'En ruta',
                 ]);
             }

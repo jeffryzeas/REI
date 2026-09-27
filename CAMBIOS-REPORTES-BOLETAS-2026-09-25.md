@@ -90,3 +90,6 @@
 - Despacho: Configuración de Firmas incorpora dos firmas adicionales seleccionables desde Personal activo con cargos asignados; se copian al despacho para conservar histórico y son editables al llenar.
 
 - Certificado fue retirado de Configuración de Firmas: sus PDFs muestran únicamente líneas de firma, sin nombres preconfigurados.
+
+- Se corrigió el nombre institucional a **RECICLAJE DE ENVASES INDUSTRIALES** en el membrete de Despacho y valores por defecto.
+- Certificado se rediseñó siguiendo la plantilla HTML institucional en tamaño Carta y ahora usa captura HTML → JPG → PDF para respetar el diseño del navegador.

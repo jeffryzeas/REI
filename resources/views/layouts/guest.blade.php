@@ -31,7 +31,7 @@
             @else
                 <div class="size-14 rounded-2xl bg-white/10 border border-white/20 flex items-center justify-center font-bold text-oro-300 text-lg mb-3">REI</div>
             @endif
-            <div class="text-white font-bold">{{ $perfil->nombre ?? 'Reciclaje Envases Industriales' }}</div>
+            <div class="text-white font-bold">{{ $perfil->nombre ?? 'Reciclaje de Envases Industriales' }}</div>
             <div class="text-white/60 text-xs">Sistema de Trazabilidad</div>
         </div>
 

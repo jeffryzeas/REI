@@ -26,7 +26,7 @@ class DatabaseSeeder extends Seeder
 
         // ===== Perfil del negocio por defecto =====
         PerfilNegocio::firstOrCreate([], [
-            'nombre'           => 'RECICLAJE ENVASES INDUSTRIALES',
+            'nombre'           => 'RECICLAJE DE ENVASES INDUSTRIALES',
             'id_pyme'          => '32442',
             'direccion'        => 'Cartago, Costa Rica',
             'frase_pdf'        => 'Garantizamos trazabilidad en todos nuestros procesos así protegemos la salud y el ambiente',

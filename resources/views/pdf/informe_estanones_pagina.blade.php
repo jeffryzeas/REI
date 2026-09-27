@@ -1,4 +1,4 @@
-<div class="empresa-titulo">{{ strtoupper($perfil->nombre ?? 'RECICLAJE ENVASES INDUSTRIALES') }}</div>
+<div class="empresa-titulo">{{ strtoupper($perfil->nombre ?? 'RECICLAJE DE ENVASES INDUSTRIALES') }}</div>
 
 <table class="header">
     <tr>
@@ -6,7 +6,7 @@
             @if($logo)
                 <img src="{{ $logo }}" style="height:44px; max-width:230px">
             @else
-                <div class="brand">{{ $perfil->nombre ?? 'RECICLAJE ENVASES INDUSTRIALES' }}</div>
+                <div class="brand">{{ $perfil->nombre ?? 'RECICLAJE DE ENVASES INDUSTRIALES' }}</div>
                 <div class="brand-small">RECOLECTAMOS · RECICLAMOS · REUTILIZAMOS</div>
             @endif
         </td>

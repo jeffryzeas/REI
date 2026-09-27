@@ -62,3 +62,9 @@ Las migraciones nuevas son:
 - Para finalizar se exige Responsable del Proceso, Supervisor, Elaboró, Revisó y Aprobó.
 - Completar un Despacho ya no finaliza automáticamente su Orden de Trabajo.
 - Búsqueda y regeneración de códigos toleran temporalmente una instalación que aún no ejecutó la migración correctiva.
+
+## 2026-09-27 · PDF Despacho basado en HTML de referencia
+- El PDF individual de Despacho dejó de depender de mPDF para la maquetación.
+- Se reproduce el diseño HTML Carta de una sola hoja: membrete, franja de control, cinco secciones, firmas y pie institucional.
+- El navegador rasteriza el HTML y el servidor lo inserta sin recorte en una hoja Letter 8.5 x 11.
+- El botón PDF descarga el archivo sin abrir otra pestaña, con loading igual al flujo de Boletas.

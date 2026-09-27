@@ -8,7 +8,7 @@
                 </span>
             </div>
             <div class="space-x-2">
-                <a href="{{ route('pdf.orden', $orden) }}" target="_blank" class="inline-flex items-center gap-2 px-4 py-2 bg-azul-800 hover:bg-oro-500 text-white rounded-lg text-sm font-semibold"><i data-lucide="printer" class="size-4"></i> Imprimir PDF</a>
+                <a href="{{ route('pdf.orden', $orden) }}" data-orden-pdf class="inline-flex items-center gap-2 px-4 py-2 bg-azul-800 hover:bg-oro-500 text-white rounded-lg text-sm font-semibold"><i data-lucide="printer" class="size-4"></i> Imprimir PDF</a>
                 @if($orden->estado === 'pendiente')<form action="{{ route('ordenes.finalizar', $orden) }}" method="POST" data-confirm="¿Finalizar esta Orden de Trabajo?" class="inline">@csrf<button class="inline-flex items-center gap-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="check-circle-2" class="size-4"></i> Finalizar proceso</button></form>@endif
                 <a href="{{ route('ordenes.edit', $orden) }}" class="inline-flex items-center gap-2 px-4 py-2 border border-gray-300 hover:bg-gray-50 rounded-lg text-sm"><i data-lucide="clipboard-pen" class="size-4"></i> Llenar</a>
                 <a href="{{ route('ordenes.index') }}" class="px-4 py-2 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 text-sm">Volver</a>
@@ -41,7 +41,9 @@
                     <div><dt class="text-gray-500">Código de Lote</dt><dd class="font-medium">{{ $orden->codigo_lote ?? '—' }}</dd></div>
                     <div><dt class="text-gray-500">Tipo de Envase</dt><dd class="font-medium">{{ ucfirst($orden->tipo_envase) }}</dd></div>
                     <div><dt class="text-gray-500">Capacidad</dt><dd class="font-medium">{{ $orden->capacidad ?? '—' }}</dd></div>
-                    <div><dt class="text-gray-500">Cant. procesar</dt><dd class="font-medium">{{ $orden->cant_procesar ?? '—' }}</dd></div>
+                    <div><dt class="text-gray-500">Cant. procedencia</dt><dd class="font-medium">{{ $orden->cant_procedencia ?? '—' }}</dd>@if($orden->cant_procedencia_comentario)<div class="text-xs text-gray-500 mt-0.5">{{ $orden->cant_procedencia_comentario }}</div>@endif</div>
+                    <div><dt class="text-gray-500">Cant. para procesar</dt><dd class="font-medium">{{ $orden->cant_procesar ?? '—' }}</dd>@if($orden->cant_procesar_comentario)<div class="text-xs text-gray-500 mt-0.5">{{ $orden->cant_procesar_comentario }}</div>@endif</div>
+                    <div><dt class="text-gray-500">Cantidad entregada</dt><dd class="font-medium">{{ $orden->cantidad ?? '—' }}</dd>@if($orden->cantidad_comentario)<div class="text-xs text-gray-500 mt-0.5">{{ $orden->cantidad_comentario }}</div>@endif</div>
                 </dl>
             </div>
 

@@ -180,6 +180,7 @@ class DespachoController extends Controller
             'cantidad' => 'nullable|integer|min:0',
             'cantidad_comentario' => 'nullable|string|max:255',
             'firma_reciclaje' => 'nullable|string|max:255',
+            'doc_certificado' => 'nullable|boolean',
             'estado' => 'required|in:parcial,completo',
         ]);
 
@@ -221,7 +222,11 @@ class DespachoController extends Controller
         }
 
         $data['verificacion'] = $request->input('verificacion', $despacho->verificacion ?? []);
-        $data['doc_certificado'] = $request->has('doc_certificado') ? $request->boolean('doc_certificado') : $despacho->doc_certificado;
+        // Tres estados reales: null = pendiente/sin marcar, true = Sí, false = No.
+        // Si el usuario no toca esta opción, se conserva el valor anterior.
+        $data['doc_certificado'] = $request->has('doc_certificado')
+            ? $request->boolean('doc_certificado')
+            : $despacho->doc_certificado;
 
         DB::transaction(function () use ($despacho, $data, $cantidad, $cantidadComentario, $cantidadPresente, $comentarioCantidadPresente, $request) {
             $despacho->update($data);

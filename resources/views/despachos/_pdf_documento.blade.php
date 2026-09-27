@@ -177,8 +177,8 @@
     <span class="ic">D</span>
     <span class="t">Certificado de Reacondicionamiento <small>({{ $ccod ?: 'CRI' }})</small></span>
     <span class="opt">
-      <label><span class="box">{{ $despacho->doc_certificado ? 'X' : '' }}</span>SÍ</label>
-      <label><span class="box">{{ $despacho->doc_certificado ? '' : 'X' }}</span>NO</label>
+      <label><span class="box">{{ $despacho->doc_certificado === true ? 'X' : '' }}</span>SÍ</label>
+      <label><span class="box">{{ $despacho->doc_certificado === false ? 'X' : '' }}</span>NO</label>
     </span>
   </div>
 

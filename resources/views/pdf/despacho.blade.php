@@ -167,8 +167,8 @@
         <tr><th style="width:76%">Documento</th><th class="chk">Sí</th><th class="chk">No</th></tr>
         <tr>
             <td>Certificado de Reacondicionamiento ({{ $ccod ?: 'CRI' }})</td>
-            <td class="chk">{{ $despacho->doc_certificado ? 'X' : '' }}</td>
-            <td class="chk">{{ $despacho->doc_certificado ? '' : 'X' }}</td>
+            <td class="chk">{{ $despacho->doc_certificado === true ? 'X' : '' }}</td>
+            <td class="chk">{{ $despacho->doc_certificado === false ? 'X' : '' }}</td>
         </tr>
     </table>
     <div class="note-box" style="margin-top:8px;">Este documento respalda la entrega del producto reacondicionado al cliente y su correspondiente verificación previa al despacho.</div>

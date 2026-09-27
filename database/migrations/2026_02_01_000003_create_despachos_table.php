@@ -34,7 +34,7 @@ return new class extends Migration
             $table->json('verificacion')->nullable();
 
             // --- Documentos entregados ---
-            $table->boolean('doc_certificado')->default(false);
+            $table->boolean('doc_certificado')->nullable()->default(null);
 
             // --- Aprobaciones ---
             $table->string('firma_reciclaje')->nullable();

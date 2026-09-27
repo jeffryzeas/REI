@@ -89,11 +89,20 @@
     </table>
 </div>
 
+@php $docCertActual = old('doc_certificado', $despacho->doc_certificado); @endphp
 <div class="mb-6">
-    <label class="inline-flex items-center gap-2">
-        <input type="checkbox" name="doc_certificado" value="1" @checked(old('doc_certificado', $despacho->doc_certificado)) class="rounded text-azul-600 focus:ring-azul-600">
-        <span class="text-sm text-gray-700">Certificado de Reacondicionamiento (CRI) entregado</span>
-    </label>
+    <div class="text-sm font-medium text-gray-700 mb-2">Certificado de Reacondicionamiento (CRI) entregado</div>
+    <div class="flex flex-wrap gap-4">
+        <label class="inline-flex items-center gap-2">
+            <input type="radio" name="doc_certificado" value="1" @checked($docCertActual === '1' || $docCertActual === 1 || $docCertActual === true) class="text-azul-600 focus:ring-azul-600">
+            <span class="text-sm text-gray-700">Sí</span>
+        </label>
+        <label class="inline-flex items-center gap-2">
+            <input type="radio" name="doc_certificado" value="0" @checked($docCertActual === '0' || $docCertActual === 0 || $docCertActual === false) class="text-azul-600 focus:ring-azul-600">
+            <span class="text-sm text-gray-700">No</span>
+        </label>
+    </div>
+    <p class="text-[11px] text-gray-400 mt-1">Si no selecciona ninguna opción, el PDF deja ambas casillas vacías.</p>
 </div>
 
 {{-- Firmas --}}

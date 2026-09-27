@@ -176,3 +176,24 @@ Al editar un usuario, si dejás la contraseña **vacía**, no se cambia. Si escr
 
 ## Actualización 2026-09-26 · Despacho / Orden / Firmas
 Después de reemplazar los archivos de esta versión, ejecute `php artisan migrate` para crear contactos autorizados de clientes, cargos múltiples de Personal, referencias de Cliente/Transporte y configuración de firmas.
+
+## Frontend local con Vite (sin CDN)
+
+Los recursos visuales del sistema se cargan localmente mediante Vite. Tailwind CSS, Alpine.js, SweetAlert2 y Lucide ya no se descargan desde CDN.
+
+Después de copiar o actualizar el proyecto:
+
+```bash
+npm install
+npm run build
+```
+
+Para desarrollo puede usarse:
+
+```bash
+npm run dev
+```
+
+En producción debe existir `public/build/manifest.json`, generado por `npm run build`.
+
+> Google reCAPTCHA es un servicio externo opcional y no es un CDN. Si se configuran claves de reCAPTCHA, el inicio de sesión sí requiere conexión con Google. Sin claves configuradas, esa integración no se carga.

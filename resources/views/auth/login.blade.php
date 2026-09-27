@@ -56,9 +56,10 @@
         <p class="text-center text-[10px] text-gray-400">Protegido con verificación de seguridad</p>
     </form>
 
-    <script src="https://unpkg.com/lucide@latest"></script>
     <script>
-        lucide.createIcons();
+        document.addEventListener('DOMContentLoaded', function(){
+            if (window.lucide) window.lucide.createIcons();
+        });
 
         function reiVerClave(btn){
             var inp = btn.parentElement.querySelector('input');

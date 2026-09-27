@@ -16,23 +16,17 @@
 @php $favi = (!empty($perfil->logo) && \Illuminate\Support\Facades\Storage::disk('public')->exists($perfil->logo)) ? asset('storage/'.$perfil->logo) : null; @endphp
 @if($favi)<link rel="icon" href="{{ $favi }}">@endif
 
-<script src="https://cdn.tailwindcss.com?plugins=forms"></script>
-<style>[x-cloak]{display:none!important}</style>
-<script>
-  tailwind.config = {
-    darkMode: 'class',
-    theme: { extend: { colors: {
-      azul: { 950:'#061a33', 900:'#082a52', 800:'{{ $perfil->color_primario ?? '#0B3C74' }}', 600:'#145ca6', 400:'#3d84cf', 100:'#d7e5f5', 50:'#eef3fb' },
-      oro:  { 700:'#a9791c', 500:'{{ $perfil->color_secundario ?? '#c9971f' }}', 300:'#e8c766' },
-      // Se remapea el "blue" por defecto al azul institucional, así las
-      // vistas que usan blue-600/800/900 adoptan el color automáticamente.
-      blue: { 50:'#eef3fb',100:'#d7e5f5',200:'#b3ccec',300:'#8fb3e0',400:'#3d84cf',500:'#1c6fc0',600:'#0B3C74',700:'#0a3363',800:'#082a52',900:'#061a33',950:'#04122a' },
-    }}}
-  }
-</script>
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
-<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-<script src="https://unpkg.com/lucide@latest"></script>
+@php
+    $reiHexRgb = static function ($hex, $fallback) {
+        $hex = ltrim((string)($hex ?: $fallback), '#');
+        if (!preg_match('/^[0-9a-fA-F]{6}$/', $hex)) $hex = ltrim($fallback, '#');
+        return hexdec(substr($hex,0,2)).' '.hexdec(substr($hex,2,2)).' '.hexdec(substr($hex,4,2));
+    };
+    $reiPrimaryRgb = $reiHexRgb($perfil->color_primario ?? null, '#0B3C74');
+    $reiSecondaryRgb = $reiHexRgb($perfil->color_secundario ?? null, '#c9971f');
+@endphp
+<style>:root{--rei-primary-rgb:{{ $reiPrimaryRgb }};--rei-secondary-rgb:{{ $reiSecondaryRgb }};}</style>
+@vite(['resources/css/app.css', 'resources/js/app.js'])
 
 <style>
 /* ===== MODO OSCURO (overrides sobre las clases que ya usan las vistas) ===== */
@@ -213,7 +207,9 @@
 </div>
 
 <script>
-    lucide.createIcons();
+    document.addEventListener('DOMContentLoaded', function(){
+        if (window.lucide) window.lucide.createIcons();
+    });
 
     function toggleSidebar() {
         const menu  = document.getElementById('appSidebar');
@@ -351,15 +347,17 @@
         });
     })();
 
-    @if(session('ok'))
-        Swal.fire({ icon:'success', title:'Listo', text:@json(session('ok')), confirmButtonColor:'#0B3C74' });
-    @endif
-    @if(session('error'))
-        Swal.fire({ icon:'warning', title:'Atención', text:@json(session('error')), confirmButtonColor:'#0B3C74' });
-    @endif
-    @if($errors->any())
-        Swal.fire({ icon:'warning', title:'Revisá los datos', text:@json($errors->first()), confirmButtonColor:'#0B3C74' });
-    @endif
+    document.addEventListener('DOMContentLoaded', function(){
+        @if(session('ok'))
+            Swal.fire({ icon:'success', title:'Listo', text:@json(session('ok')), confirmButtonColor:'#0B3C74' });
+        @endif
+        @if(session('error'))
+            Swal.fire({ icon:'warning', title:'Atención', text:@json(session('error')), confirmButtonColor:'#0B3C74' });
+        @endif
+        @if($errors->any())
+            Swal.fire({ icon:'warning', title:'Revisá los datos', text:@json($errors->first()), confirmButtonColor:'#0B3C74' });
+        @endif
+    });
 </script>
 @stack('scripts')
 </body>

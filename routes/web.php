@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuditoriaController;
 use App\Http\Controllers\BoletaController;
 use App\Http\Controllers\CertificadoController;
+use App\Http\Controllers\CargaController;
 use App\Http\Controllers\ClienteController;
 use App\Http\Controllers\DespachoController;
 use App\Http\Controllers\EtiquetaController;
@@ -113,6 +114,25 @@ Route::middleware('auth')->group(function () {
     Route::resource('certificados', CertificadoController::class)->only(['index', 'show', 'edit', 'update', 'destroy'])->middleware(CheckModule::class . ':certificados');
     Route::resource('etiquetas', EtiquetaController::class)->except(['create', 'store'])->middleware(CheckModule::class . ':etiquetas');
 
+    // Cargas por viaje / trailer · productos y bloques exclusivos de cada viaje
+    Route::get('cargas', [CargaController::class, 'index'])->name('cargas.index')->middleware(CheckModule::class . ':cargas');
+    Route::post('cargas', [CargaController::class, 'store'])->name('cargas.store')->middleware(CheckModule::class . ':cargas');
+    Route::get('cargas/{carga}', [CargaController::class, 'show'])->name('cargas.show')->middleware(CheckModule::class . ':cargas');
+    Route::put('cargas/{carga}', [CargaController::class, 'update'])->name('cargas.update')->middleware(CheckModule::class . ':cargas');
+    Route::delete('cargas/{carga}', [CargaController::class, 'destroy'])->name('cargas.destroy')->middleware(CheckModule::class . ':cargas');
+    Route::post('cargas/{carga}/productos', [CargaController::class, 'agregarProducto'])->name('cargas.productos.store')->middleware(CheckModule::class . ':cargas');
+    Route::put('cargas/{carga}/productos/{producto}', [CargaController::class, 'actualizarProducto'])->name('cargas.productos.update')->middleware(CheckModule::class . ':cargas');
+    Route::delete('cargas/{carga}/productos/{producto}', [CargaController::class, 'borrarProducto'])->name('cargas.productos.destroy')->middleware(CheckModule::class . ':cargas');
+    Route::post('cargas/{carga}/bloques', [CargaController::class, 'agregarBloque'])->name('cargas.bloques.store')->middleware(CheckModule::class . ':cargas');
+    Route::put('cargas/{carga}/bloques/{bloque}', [CargaController::class, 'actualizarBloque'])->name('cargas.bloques.update')->middleware(CheckModule::class . ':cargas');
+    Route::delete('cargas/{carga}/bloques/{bloque}', [CargaController::class, 'borrarBloque'])->name('cargas.bloques.destroy')->middleware(CheckModule::class . ':cargas');
+    Route::post('cargas/{carga}/bloques/{bloque}/items', [CargaController::class, 'agregarItem'])->name('cargas.items.store')->middleware(CheckModule::class . ':cargas');
+    Route::put('cargas/{carga}/bloques/{bloque}/items/{item}', [CargaController::class, 'actualizarItem'])->name('cargas.items.update')->middleware(CheckModule::class . ':cargas');
+    Route::delete('cargas/{carga}/bloques/{bloque}/items/{item}', [CargaController::class, 'borrarItem'])->name('cargas.items.destroy')->middleware(CheckModule::class . ':cargas');
+    Route::post('cargas/{carga}/finalizar', [CargaController::class, 'finalizar'])->name('cargas.finalizar')->middleware(CheckModule::class . ':cargas');
+    Route::post('cargas/{carga}/restaurar', [CargaController::class, 'restaurar'])->name('cargas.restaurar')->middleware(CheckModule::class . ':cargas');
+    Route::get('cargas/{carga}/pdf', [CargaController::class, 'pdf'])->name('cargas.pdf')->middleware(CheckModule::class . ':cargas');
+
     // Catalogos
     Route::resource('clientes', ClienteController::class)->middleware(CheckModule::class . ':clientes');
     Route::resource('proveedores', ProveedorController::class)->parameters(['proveedores' => 'proveedor'])->middleware(CheckModule::class . ':proveedores');
@@ -151,6 +171,7 @@ Route::middleware('auth')->group(function () {
     Route::get('pichingas-historial/pdf', [PichingaController::class, 'pdf'])->name('pichingas.pdf')->middleware(CheckModule::class . ':pichingas');
     Route::post('pichingas', [PichingaController::class, 'store'])->name('pichingas.store')->middleware(CheckModule::class . ':pichingas');
     Route::post('pichingas-tipo', [PichingaController::class, 'agregarTipo'])->name('pichingas.tipo')->middleware(CheckModule::class . ':pichingas');
+    Route::put('pichingas-tipo/{tipo}', [PichingaController::class, 'actualizarTipo'])->name('pichingas.tipo.actualizar')->middleware(CheckModule::class . ':pichingas');
     Route::patch('pichingas-tipo/{tipo}/estado', [PichingaController::class, 'estadoTipo'])->name('pichingas.tipo.estado')->middleware(CheckModule::class . ':pichingas');
     Route::delete('pichingas-tipo/{tipo}', [PichingaController::class, 'borrarTipo'])->name('pichingas.tipo.borrar')->middleware(CheckModule::class . ':pichingas');
     Route::delete('pichingas/{pichinga}', [PichingaController::class, 'destroy'])->name('pichingas.destroy')->middleware(CheckModule::class . ':pichingas');

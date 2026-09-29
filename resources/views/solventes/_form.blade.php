@@ -1,6 +1,16 @@
 @if ($errors->any())<div class="mb-4 rounded-lg bg-red-50 border border-red-200 text-red-700 px-4 py-3 text-sm"><ul class="list-disc pl-5">@foreach ($errors->all() as $e)<li>{{ $e }}</li>@endforeach</ul></div>@endif
 <div class="grid md:grid-cols-2 gap-4">
-    <div><label class="block text-sm font-medium text-gray-700 mb-1">Código del estañón</label><input type="text" name="codigo" value="{{ old('codigo', $solvente->codigo) }}" placeholder="Ej. EST-01 (lo ponés vos)" class="w-full rounded-lg border-gray-300 focus:border-azul-600 focus:ring-azul-600"></div>
+    <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Código del estañón</label>
+        @if($solvente->exists)
+            <input type="text" value="{{ $solvente->codigo ?: 'Se asignará automáticamente' }}" readonly class="w-full rounded-lg border-gray-200 bg-gray-50 text-gray-700 font-mono font-semibold cursor-not-allowed">
+        @else
+            <div class="w-full rounded-lg border border-gray-200 bg-gray-50 px-3 py-2.5 text-sm text-gray-600">
+                <span class="font-semibold text-azul-800">Automático al guardar</span>
+                <span class="text-gray-400 ml-1">· formato EST-000001</span>
+            </div>
+        @endif
+    </div>
     <div><label class="block text-sm font-medium text-gray-700 mb-1">Nombre / etiqueta <span class="text-red-500">*</span></label><input type="text" name="nombre" value="{{ old('nombre', $solvente->nombre) }}" required placeholder="Ej. THINNER GTM" class="w-full rounded-lg border-gray-300 focus:border-azul-600 focus:ring-azul-600"></div>
     <div><label class="block text-sm font-medium text-gray-700 mb-1">Tipo</label>
         <select name="tipo" class="w-full rounded-lg border-gray-300 focus:border-azul-600 focus:ring-azul-600">

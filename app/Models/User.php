@@ -41,6 +41,7 @@ class User extends Authenticatable
         'informes_estanones' => 'Informe de Estañones',
         'ordenes'      => 'Órdenes de Trabajo',
         'despachos'    => 'Registros de Despacho',
+        'cargas'       => 'Carga de viajes / tráiler',
         'certificados' => 'Certificados',
         'etiquetas'    => 'Etiquetas',
         'clientes'     => 'Clientes',

@@ -74,8 +74,14 @@ class SolventeController extends Controller
         $data = $this->validar($request);
         $data['rinde_por_cubeta'] = $data['rinde_por_cubeta'] ?? Solvente::rindeDefault($data['tipo']);
         $data['estado'] = 'activo';
-        Solvente::create($data);
-        return redirect()->route('solventes.index')->with('ok', 'Solvente registrado.');
+
+        $solvente = DB::transaction(function () use ($data) {
+            $solvente = Solvente::create($data);
+            $solvente->update(['codigo' => Solvente::codigoAutomatico($solvente->id)]);
+            return $solvente;
+        });
+
+        return redirect()->route('solventes.show', $solvente)->with('ok', 'Estañón registrado con código automático ' . $solvente->codigo . '.');
     }
 
     public function show(Solvente $solvente, Request $request)
@@ -212,7 +218,6 @@ class SolventeController extends Controller
             'nombre'           => 'required|string|max:255',
             'responsable'      => 'nullable|string|max:255',
             'proposito'        => 'required|in:lavar,pintar',
-            'codigo'           => 'nullable|string|max:50',
             'galones_total'    => 'required|numeric|min:0',
             'rinde_por_cubeta' => 'nullable|numeric|min:0',
             'fecha_inicio'     => 'nullable|date',

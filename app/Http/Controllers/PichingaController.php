@@ -244,6 +244,39 @@ class PichingaController extends Controller
         return back()->with('ok', 'Tipo de pichinga agregado.');
     }
 
+
+    public function actualizarTipo(Request $request, PichingaTipo $tipo)
+    {
+        abort_unless(auth()->user()->esAdmin(), 403, 'Solo el administrador puede editar tipos.');
+
+        $data = $request->validate(['nombre' => 'required|string|max:255']);
+        $nombre = trim($data['nombre']);
+        if ($nombre === '') {
+            throw ValidationException::withMessages(['nombre' => 'Escriba el nombre del tipo.']);
+        }
+
+        $duplicado = PichingaTipo::where('id', '<>', $tipo->id)
+            ->whereRaw('LOWER(nombre) = LOWER(?)', [$nombre])
+            ->exists();
+        if ($duplicado) {
+            throw ValidationException::withMessages(['nombre' => 'Ya existe otro tipo con ese nombre.']);
+        }
+
+        DB::transaction(function () use ($tipo, $nombre) {
+            $actual = PichingaTipo::whereKey($tipo->id)->lockForUpdate()->firstOrFail();
+            $anterior = $actual->nombre;
+
+            if ($anterior !== $nombre) {
+                // Los movimientos guardan el nombre del tipo. Al renombrarlo también se
+                // actualiza su historial para que inventario, reportes y SMS sigan unidos.
+                PichingaMovimiento::where('tipo', $anterior)->update(['tipo' => $nombre]);
+                $actual->update(['nombre' => $nombre]);
+            }
+        });
+
+        return back()->with('ok', 'Tipo actualizado correctamente.');
+    }
+
     public function estadoTipo(PichingaTipo $tipo)
     {
         abort_unless(auth()->user()->esAdmin(), 403, 'Solo el administrador puede cambiar el estado.');
@@ -267,22 +300,20 @@ class PichingaController extends Controller
 
         $error = DB::transaction(function () use ($tipo) {
             $actual = PichingaTipo::whereKey($tipo->id)->lockForUpdate()->firstOrFail();
-            if (PichingaMovimiento::where('tipo', $actual->nombre)->exists()) {
-                if ($this->disponibleTipo($actual->nombre) > 0) {
-                    return 'No se puede eliminar ni desactivar este tipo mientras tenga stock disponible.';
-                }
-                $actual->update(['activo' => false]);
-                return 'historial';
+            $disponible = $this->disponibleTipo($actual->nombre);
+
+            // El catálogo sí se puede eliminar aunque exista historial. Los movimientos
+            // históricos se conservan intactos. Solo se bloquea si todavía hay stock real.
+            if ($disponible !== 0) {
+                return 'No se puede eliminar este tipo porque todavía tiene ' . $disponible . ' unidad(es) disponibles. Registre la salida antes de eliminarlo.';
             }
+
             $actual->delete();
             return null;
         });
 
-        if ($error === 'historial') {
-            return back()->with('ok', 'El tipo tiene historial, por eso se conservó y quedó inactivo.');
-        }
         if ($error) return back()->with('error', $error);
-        return back()->with('ok', 'Tipo eliminado.');
+        return back()->with('ok', 'Tipo eliminado del catálogo. El historial anterior se conserva.');
     }
 
     public function destroy(PichingaMovimiento $pichinga)
@@ -340,11 +371,17 @@ class PichingaController extends Controller
             if ($catalogo->contains('nombre', $nombre)) continue;
             $lavadas = (int) $a->lavadas;
             $salidas = (int) $a->salidas;
+            $disponible = $lavadas - $salidas;
+
+            // Si el tipo fue eliminado del catálogo y ya no tiene existencia, queda solo
+            // en el historial; no debe reaparecer como un tipo actual del inventario.
+            if ($disponible === 0) continue;
+
             $resultado->push((object) [
                 'tipo' => $nombre,
                 'lavadas' => $lavadas,
                 'salidas' => $salidas,
-                'disponible' => $lavadas - $salidas,
+                'disponible' => $disponible,
                 'activo' => false,
             ]);
         }

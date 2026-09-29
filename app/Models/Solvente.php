@@ -32,6 +32,11 @@ class Solvente extends Model
         return ['lavar' => 'Lavar', 'pintar' => 'Pintar (diluir)'];
     }
 
+    public static function codigoAutomatico(int $id): string
+    {
+        return 'EST-' . str_pad((string) $id, 6, '0', STR_PAD_LEFT);
+    }
+
     /** Rinde por cubeta por defecto según el tipo (lavado). */
     public static function rindeDefault(string $tipo): int
     {

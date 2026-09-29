@@ -130,6 +130,7 @@
         ['label'=>'Informe Estañones',   'icon'=>'file-spreadsheet', 'url'=>route('informes-estanones.index'), 'active'=>request()->routeIs('informes-estanones.*'), 'perm'=>'informes_estanones'],
         ['label'=>'Órdenes de Trabajo', 'icon'=>'clipboard-list',   'url'=>route('ordenes.index'),      'active'=>request()->routeIs('ordenes.*'),    'perm'=>'ordenes'],
         ['label'=>'Despachos',          'icon'=>'truck',            'url'=>route('despachos.index'),    'active'=>request()->routeIs('despachos.*'),  'perm'=>'despachos'],
+        ['label'=>'Carga',              'icon'=>'package-check',    'url'=>route('cargas.index'),       'active'=>request()->routeIs('cargas.*'),     'perm'=>'cargas'],
         ['label'=>'Certificados',       'icon'=>'award',            'url'=>route('certificados.index'), 'active'=>request()->routeIs('certificados.*'),'perm'=>'certificados'],
         ['label'=>'Etiquetas',          'icon'=>'tag',              'url'=>route('etiquetas.index'),    'active'=>request()->routeIs('etiquetas.*'),  'perm'=>'etiquetas'],
         ['label'=>'Clientes',           'icon'=>'users',            'url'=>route('clientes.index'),     'active'=>request()->routeIs('clientes.*'),   'perm'=>'clientes'],

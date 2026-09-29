@@ -81,12 +81,13 @@ class Sms
         return implode("\n", $l);
     }
 
-    /** SMS de pichingas: movimientos del día + historial de inventario + total. */
+    /** SMS de pichingas: actividad del día + inventario disponible, sin total general. */
     public static function pichingas(Carbon $fecha, ?string $responsable = null): string
     {
         $f = $fecha->format('Y-m-d');
 
-        // Si no se eligió responsable pero TODO el día es de una sola persona, se usa esa.
+        // Si no se eligió responsable pero todo el lavado del día corresponde a una sola
+        // persona, se usa su nombre automáticamente en el encabezado.
         if (! $responsable) {
             $delDia = PichingaMovimiento::whereDate('fecha', $f)->where('movimiento', 'lavada')
                 ->whereNotNull('responsable')->distinct()->pluck('responsable');
@@ -97,47 +98,45 @@ class Sms
 
         $l = [];
         $l[] = '📝 *' . mb_strtoupper($responsable ?: 'PICHINGAS LAVADAS') . '*';
+        $l[] = '📅 ' . $fecha->format('d/m/Y');
         $l[] = '';
-        $l[] = '📊 *Pichingas Lavadas (' . $fecha->format('d/m/Y') . ')*';
+        $l[] = '📊 *Movimiento del día*';
 
-        // El nombre ya va en el título. Solo si NO se eligió uno y lavaron VARIOS, se listan.
-        if (! $responsable) {
-            $quienes = PichingaMovimiento::whereDate('fecha', $f)->where('movimiento', 'lavada')
-                ->whereNotNull('responsable')->distinct()->orderBy('responsable')->pluck('responsable');
-            if ($quienes->count() > 1) {
-                $l[] = '👤 *Responsables:* ' . $quienes->implode(', ');
-            }
-        }
-        $l[] = '';
-
-        // Movimientos del día (lo que se hizo hoy, cuente o no al inventario)
         $hoy = PichingaMovimiento::whereDate('fecha', $f)->where('movimiento', 'lavada');
         if ($responsable) {
             $hoy->where('responsable', $responsable);
         }
-        $hoy = $hoy->orderByDesc('cuenta')->get();
-        foreach ($hoy as $m) {
-            $l[] = $m->cantidad . ' ' . $m->tipo . '.';
+        $hoy = $hoy->orderByDesc('cuenta')->orderBy('id')->get();
+
+        if ($hoy->isEmpty()) {
+            $l[] = 'Sin registros para esta fecha.';
+        } else {
+            foreach ($hoy->values() as $indice => $m) {
+                if ($indice > 0) $l[] = '────────────';
+                $l[] = '*' . (int) $m->cantidad . '*  ' . $m->tipo;
+                if ($m->nota) $l[] = 'Nota: ' . $m->nota;
+            }
         }
 
         $l[] = '';
-        $l[] = '************';
-        $l[] = '';
+        $l[] = '📦 *Inventario disponible*';
 
-        // Historial de inventario (SOLO lo que cuenta): lavadas - salidas por tipo
+        // Solo existencias positivas. Los tipos en cero no se muestran en el SMS.
         $inv = PichingaMovimiento::where('cuenta', true)
             ->selectRaw("tipo, sum(case when movimiento = 'lavada' then cantidad else 0 end) - sum(case when movimiento = 'salida' then cantidad else 0 end) as total")
-            ->groupBy('tipo')->orderBy('tipo')->get();
+            ->groupBy('tipo')
+            ->havingRaw("sum(case when movimiento = 'lavada' then cantidad else 0 end) - sum(case when movimiento = 'salida' then cantidad else 0 end) > 0")
+            ->orderBy('tipo')
+            ->get();
 
-        $total = 0;
-        foreach ($inv as $i) {
-            $t = (int) $i->total;
-            $total += $t;
-            $l[] = ' * *' . $i->tipo . ':* ' . $t . ' unidades';
+        if ($inv->isEmpty()) {
+            $l[] = 'Sin existencias disponibles.';
+        } else {
+            foreach ($inv->values() as $indice => $i) {
+                if ($indice > 0) $l[] = '────────────';
+                $l[] = '*' . $i->tipo . ':* ' . (int) $i->total . ' unidades';
+            }
         }
-
-        $l[] = '';
-        $l[] = '🧮 *Total disponible en inventario:* ' . $total . ' unidades';
 
         return implode("\n", $l);
     }

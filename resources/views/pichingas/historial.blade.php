@@ -1,60 +1,65 @@
 <x-app-layout title="Historial de pichingas">
     <x-slot name="header">
-        <div class="flex items-center justify-between flex-wrap gap-3">
-            <div class="flex items-center gap-2"><i data-lucide="history" class="size-5 text-azul-800"></i><h2 class="text-xl font-bold text-azul-950">Historial de Lavado de Pichingas</h2></div>
-            <a href="{{ route('pichingas.index') }}" class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-50 text-sm px-4 py-2 rounded-lg"><i data-lucide="arrow-left" class="size-4"></i> Volver</a>
+        <div class="flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center gap-3">
+                <div class="size-10 rounded-xl bg-azul-50 text-azul-800 flex items-center justify-center"><i data-lucide="history" class="size-5"></i></div>
+                <div><h2 class="text-xl font-bold text-azul-950">Historial de Pichingas</h2><p class="text-sm text-gray-500">Consulta, filtros y trazabilidad completa de operaciones.</p></div>
+            </div>
+            <a href="{{ route('pichingas.index') }}" class="inline-flex items-center gap-2 border border-gray-300 bg-white hover:bg-gray-50 text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="arrow-left" class="size-4"></i> Volver al control</a>
         </div>
     </x-slot>
 
     <div class="max-w-7xl mx-auto space-y-5">
-        <div class="bg-white rounded-xl shadow p-5">
-            <form method="GET" class="grid sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-8 gap-3 items-end">
-                <div><label class="block text-xs font-medium text-gray-500 mb-1">Mes</label><input type="month" name="mes" value="{{ $mesFiltro }}" class="w-full rounded-lg border-gray-300 text-sm"></div>
-                <div><label class="block text-xs font-medium text-gray-500 mb-1">Desde</label><input type="date" name="desde" value="{{ request('desde') }}" class="w-full rounded-lg border-gray-300 text-sm"></div>
-                <div><label class="block text-xs font-medium text-gray-500 mb-1">Hasta</label><input type="date" name="hasta" value="{{ request('hasta') }}" class="w-full rounded-lg border-gray-300 text-sm"></div>
-                <div><label class="block text-xs font-medium text-gray-500 mb-1">Tipo</label><select name="tipo" class="w-full rounded-lg border-gray-300 text-sm"><option value="">Todos</option>@foreach($tipos as $t)<option value="{{ $t }}" @selected(request('tipo')===$t)>{{ $t }}</option>@endforeach</select></div>
-                <div><label class="block text-xs font-medium text-gray-500 mb-1">Movimiento</label><select name="movimiento" class="w-full rounded-lg border-gray-300 text-sm"><option value="">Todos</option><option value="lavada" @selected(request('movimiento')==='lavada')>Lavado</option><option value="salida" @selected(request('movimiento')==='salida')>Salida</option></select></div>
-                <div><label class="block text-xs font-medium text-gray-500 mb-1">Clase</label><select name="clase" class="w-full rounded-lg border-gray-300 text-sm"><option value="">Todas</option><option value="inventario" @selected(request('clase')==='inventario')>Inventario</option><option value="informativo" @selected(request('clase')==='informativo')>Informativo</option></select></div>
-                <div><label class="block text-xs font-medium text-gray-500 mb-1">Responsable</label><select name="responsable" class="w-full rounded-lg border-gray-300 text-sm"><option value="">Todos</option>@foreach($responsables as $r)<option value="{{ $r }}" @selected(request('responsable')===$r)>{{ $r }}</option>@endforeach</select></div>
-                <div><label class="block text-xs font-medium text-gray-500 mb-1">Buscar</label><input type="text" name="q" value="{{ request('q') }}" placeholder="Tipo, nota..." class="w-full rounded-lg border-gray-300 text-sm"></div>
-                <div class="sm:col-span-2 lg:col-span-4 xl:col-span-8 flex flex-wrap gap-2">
-                    <button class="inline-flex items-center gap-2 bg-azul-800 hover:bg-oro-500 text-white text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="filter" class="size-4"></i> Aplicar filtros</button>
-                    <a href="{{ route('pichingas.historial') }}" class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-50 text-sm px-4 py-2 rounded-lg"><i data-lucide="rotate-ccw" class="size-4"></i> Mes actual</a>
-                    <a href="{{ route('pichingas.pdf', request()->query()) }}" target="_blank" class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-50 text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="file-text" class="size-4"></i> PDF</a>
+        <section class="bg-white rounded-2xl ring-1 ring-gray-200 overflow-hidden">
+            <div class="px-5 md:px-6 py-4 border-b border-gray-100"><h3 class="font-bold text-azul-950">Filtros de consulta</h3><p class="text-sm text-gray-500 mt-1">Puede usar el mes o un rango manual para revisar la operación.</p></div>
+            <form method="GET" class="p-5 md:p-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Mes</label><input type="month" name="mes" value="{{ $mesFiltro }}" class="w-full rounded-lg border-gray-300 text-sm"></div>
+                <div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Desde</label><input type="date" name="desde" value="{{ request('desde') }}" class="w-full rounded-lg border-gray-300 text-sm"></div>
+                <div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Hasta</label><input type="date" name="hasta" value="{{ request('hasta') }}" class="w-full rounded-lg border-gray-300 text-sm"></div>
+                <div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Tipo</label><select name="tipo" class="w-full rounded-lg border-gray-300 text-sm"><option value="">Todos</option>@foreach($tipos as $t)<option value="{{ $t }}" @selected(request('tipo')===$t)>{{ $t }}</option>@endforeach</select></div>
+                <div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Movimiento</label><select name="movimiento" class="w-full rounded-lg border-gray-300 text-sm"><option value="">Todos</option><option value="lavada" @selected(request('movimiento')==='lavada')>Entrada / lavado</option><option value="salida" @selected(request('movimiento')==='salida')>Salida</option></select></div>
+                <div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Clase</label><select name="clase" class="w-full rounded-lg border-gray-300 text-sm"><option value="">Todas</option><option value="inventario" @selected(request('clase')==='inventario')>Inventario</option><option value="informativo" @selected(request('clase')==='informativo')>Informativo</option></select></div>
+                <div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Responsable</label><select name="responsable" class="w-full rounded-lg border-gray-300 text-sm"><option value="">Todos</option>@foreach($responsables as $r)<option value="{{ $r }}" @selected(request('responsable')===$r)>{{ $r }}</option>@endforeach</select></div>
+                <div><label class="block text-xs font-semibold text-gray-600 mb-1.5">Buscar</label><input type="text" name="q" value="{{ request('q') }}" placeholder="Tipo, responsable o nota" class="w-full rounded-lg border-gray-300 text-sm"></div>
+                <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap gap-2 pt-1">
+                    <button class="inline-flex items-center gap-2 bg-azul-800 hover:bg-azul-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg"><i data-lucide="filter" class="size-4"></i> Aplicar filtros</button>
+                    <a href="{{ route('pichingas.historial') }}" class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-50 text-sm font-semibold px-4 py-2.5 rounded-lg"><i data-lucide="rotate-ccw" class="size-4"></i> Limpiar</a>
+                    <a href="{{ route('pichingas.pdf', request()->query()) }}" target="_blank" class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-50 text-sm font-semibold px-4 py-2.5 rounded-lg"><i data-lucide="file-text" class="size-4"></i> Exportar PDF</a>
                 </div>
             </form>
-        </div>
+        </section>
 
-        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <div class="bg-white rounded-xl shadow p-5"><div class="text-xs uppercase text-gray-400 font-semibold">Registros</div><div class="text-2xl font-bold text-azul-950">{{ $resumen['registros'] }}</div></div>
-            <div class="bg-white rounded-xl shadow p-5"><div class="text-xs uppercase text-gray-400 font-semibold">Lavadas</div><div class="text-2xl font-bold text-emerald-700">{{ $resumen['lavadas'] }}</div><div class="text-xs text-gray-500 mt-1">Movimientos de inventario</div></div>
-            <div class="bg-white rounded-xl shadow p-5"><div class="text-xs uppercase text-gray-400 font-semibold">Salidas</div><div class="text-2xl font-bold text-amber-700">{{ $resumen['salidas'] }}</div><div class="text-xs text-gray-500 mt-1">Movimientos de inventario</div></div>
-            <div class="bg-white rounded-xl shadow p-5"><div class="text-xs uppercase text-gray-400 font-semibold">Informativas</div><div class="text-2xl font-bold text-gray-700">{{ $resumen['informativas'] }}</div><div class="text-xs text-gray-500 mt-1">No afectan stock</div></div>
-        </div>
+        <section class="grid sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <div class="bg-white rounded-2xl ring-1 ring-gray-200 p-5"><div class="text-xs uppercase tracking-wide text-gray-500 font-semibold">Registros</div><div class="text-3xl font-bold text-azul-950 mt-2">{{ $resumen['registros'] }}</div><div class="text-xs text-gray-500 mt-1">Movimientos encontrados</div></div>
+            <div class="bg-white rounded-2xl ring-1 ring-gray-200 p-5"><div class="text-xs uppercase tracking-wide text-gray-500 font-semibold">Entradas</div><div class="text-3xl font-bold text-emerald-700 mt-2">{{ $resumen['lavadas'] }}</div><div class="text-xs text-gray-500 mt-1">Lavadas que aumentaron stock</div></div>
+            <div class="bg-white rounded-2xl ring-1 ring-gray-200 p-5"><div class="text-xs uppercase tracking-wide text-gray-500 font-semibold">Salidas</div><div class="text-3xl font-bold text-amber-700 mt-2">{{ $resumen['salidas'] }}</div><div class="text-xs text-gray-500 mt-1">Unidades descontadas</div></div>
+            <div class="bg-white rounded-2xl ring-1 ring-gray-200 p-5"><div class="text-xs uppercase tracking-wide text-gray-500 font-semibold">Informativos</div><div class="text-3xl font-bold text-gray-800 mt-2">{{ $resumen['informativas'] }}</div><div class="text-xs text-gray-500 mt-1">Sin impacto en stock</div></div>
+        </section>
 
-        <div class="bg-white rounded-xl shadow p-6">
-            <div class="flex items-center justify-between flex-wrap gap-2 mb-3">
-                <div><h3 class="text-sm font-bold uppercase text-azul-800">Detalle</h3><p class="text-xs text-gray-500 mt-1">{{ \Illuminate\Support\Carbon::parse($desde)->format('d/m/Y') }} al {{ \Illuminate\Support\Carbon::parse($hasta)->format('d/m/Y') }}</p></div>
+        <section class="bg-white rounded-2xl ring-1 ring-gray-200 overflow-hidden">
+            <div class="px-5 md:px-6 py-5 border-b border-gray-100 flex items-center justify-between gap-3 flex-wrap">
+                <div><h3 class="font-bold text-azul-950">Detalle de operaciones</h3><p class="text-sm text-gray-500 mt-1">{{ \Illuminate\Support\Carbon::parse($desde)->format('d/m/Y') }} al {{ \Illuminate\Support\Carbon::parse($hasta)->format('d/m/Y') }}</p></div>
+                <span class="text-xs font-semibold text-gray-500 bg-gray-100 rounded-full px-3 py-1.5">{{ $resumen['registros'] }} registro(s)</span>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-sm">
-                    <thead><tr class="text-left text-xs uppercase text-gray-500 border-b"><th class="py-2 pr-3">Fecha</th><th class="py-2 pr-3">Tipo</th><th class="py-2 pr-3 text-center">Cant.</th><th class="py-2 pr-3">Clase</th><th class="py-2 pr-3">Responsable</th><th class="py-2 pr-3">Nota</th><th class="py-2"></th></tr></thead>
-                    <tbody>
+                    <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500"><tr><th class="px-6 py-3 text-left">Fecha</th><th class="px-4 py-3 text-left">Tipo / descripción</th><th class="px-4 py-3 text-center">Cantidad</th><th class="px-4 py-3 text-left">Operación</th><th class="px-4 py-3 text-left">Responsable</th><th class="px-4 py-3 text-left">Nota</th><th class="px-6 py-3"></th></tr></thead>
+                    <tbody class="divide-y divide-gray-100">
                     @forelse($movimientos as $m)
-                        <tr class="border-b last:border-0">
-                            <td class="py-2.5 pr-3 text-gray-500">{{ optional($m->fecha)->format('d/m/Y') }}</td>
-                            <td class="py-2.5 pr-3 font-medium">{{ $m->tipo }}</td>
-                            <td class="py-2.5 pr-3 text-center font-semibold">{{ $m->cantidad }}</td>
-                            <td class="py-2.5 pr-3">@if(!$m->cuenta)<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-gray-100 text-gray-600">Informativo</span>@elseif($m->movimiento==='lavada')<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">Lavado</span>@else<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700">Salida</span>@endif</td>
-                            <td class="py-2.5 pr-3">{{ $m->responsable ?: '—' }}</td>
-                            <td class="py-2.5 pr-3 text-gray-500">{{ $m->nota ?: '—' }}</td>
-                            <td class="py-2.5 text-right">@if(auth()->user()->esAdmin())<form action="{{ route('pichingas.destroy',$m) }}" method="POST" data-confirm="¿Eliminar este registro?">@csrf @method('DELETE')<button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-4"></i></button></form>@endif</td>
+                        <tr class="hover:bg-gray-50/60">
+                            <td class="px-6 py-3.5 text-gray-500 whitespace-nowrap">{{ optional($m->fecha)->format('d/m/Y') }}</td>
+                            <td class="px-4 py-3.5 font-medium text-gray-900">{{ $m->tipo }}</td>
+                            <td class="px-4 py-3.5 text-center font-bold">{{ $m->cantidad }}</td>
+                            <td class="px-4 py-3.5">@if(!$m->cuenta)<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-azul-50 text-azul-800">Informativo</span>@elseif($m->movimiento==='lavada')<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">Entrada</span>@else<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700">Salida</span>@endif</td>
+                            <td class="px-4 py-3.5">{{ $m->responsable ?: '—' }}</td>
+                            <td class="px-4 py-3.5 text-gray-500">{{ $m->nota ?: '—' }}</td>
+                            <td class="px-6 py-3.5 text-right">@if(auth()->user()->esAdmin())<form action="{{ route('pichingas.destroy',$m) }}" method="POST" data-confirm="¿Eliminar este movimiento? Esta acción recalcula el inventario.">@csrf @method('DELETE')<button title="Eliminar movimiento" class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-4"></i></button></form>@endif</td>
                         </tr>
-                    @empty<tr><td colspan="7" class="py-10 text-center text-gray-400">No hay movimientos con esos filtros.</td></tr>@endforelse
+                    @empty<tr><td colspan="7" class="px-6 py-12 text-center text-gray-400">No hay movimientos con esos filtros.</td></tr>@endforelse
                     </tbody>
                 </table>
             </div>
-            <div class="mt-4">{{ $movimientos->links() }}</div>
-        </div>
+            <div class="px-5 md:px-6 py-4 border-t border-gray-100">{{ $movimientos->links() }}</div>
+        </section>
     </div>
 </x-app-layout>

@@ -26,6 +26,7 @@ trait Auditable
                 'accion'     => $accion,
                 'modulo'     => class_basename($modelo),
                 'referencia' => $modelo->numero
+                    ?? $modelo->codigo
                     ?? $modelo->consecutivo
                     ?? $modelo->numero_lote
                     ?? $modelo->nombre

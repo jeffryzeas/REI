@@ -10,7 +10,7 @@
     </x-slot>
 
     @php
-        $tabInicial = in_array(request('tab'), ['registrar', 'movimientos', 'catalogo', 'mensaje'], true) ? request('tab') : 'registrar';
+        $tabInicial = in_array(request('tab'), ['registrar', 'inventario', 'movimientos', 'catalogo', 'mensaje'], true) ? request('tab') : 'registrar';
         $opInicial = old('cuenta') === '0' ? 'informativo' : old('movimiento', request('op', 'lavada'));
         if (! in_array($opInicial, ['lavada', 'salida', 'informativo'], true)) $opInicial = 'lavada';
         // Tipos para lavar: activos. Tipos para sacar: los que tienen stock.
@@ -23,6 +23,7 @@
         {{-- Pestañas --}}
         <div class="flex flex-wrap gap-1 bg-white rounded-xl shadow p-1 mb-6">
             <button type="button" @click="tab='registrar'" :class="tab==='registrar' ? 'bg-azul-800 text-white' : 'text-gray-600 hover:bg-gray-50'" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"><i data-lucide="circle-plus" class="size-4"></i> Registrar</button>
+            <button type="button" @click="tab='inventario'" :class="tab==='inventario' ? 'bg-azul-800 text-white' : 'text-gray-600 hover:bg-gray-50'" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"><i data-lucide="boxes" class="size-4"></i> Inventario</button>
             <button type="button" @click="tab='movimientos'" :class="tab==='movimientos' ? 'bg-azul-800 text-white' : 'text-gray-600 hover:bg-gray-50'" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"><i data-lucide="list-checks" class="size-4"></i> Movimientos del día</button>
             <button type="button" @click="tab='catalogo'" :class="tab==='catalogo' ? 'bg-azul-800 text-white' : 'text-gray-600 hover:bg-gray-50'" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"><i data-lucide="tags" class="size-4"></i> Catálogo de tipos</button>
             <button type="button" @click="tab='mensaje'" :class="tab==='mensaje' ? 'bg-azul-800 text-white' : 'text-gray-600 hover:bg-gray-50'" class="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold"><i data-lucide="message-circle" class="size-4"></i> Mensaje</button>
@@ -31,7 +32,7 @@
         {{-- ================= REGISTRAR (pantalla de inicio) ================= --}}
         <div x-show="tab==='registrar'" x-cloak
              x-data="{ op: '{{ $opInicial }}', tipo: @js(old('tipo', '')) }"
-             class="grid lg:grid-cols-[minmax(0,1fr)_300px] gap-5">
+             class="max-w-4xl mx-auto">
 
             <div class="bg-white rounded-xl shadow p-6">
                 {{-- 1. ¿Qué va a registrar? --}}
@@ -53,45 +54,34 @@
                     @csrf
                     <input type="hidden" name="movimiento" :value="op">
                     <input type="hidden" name="cuenta" value="1">
-                    <input type="hidden" name="tipo" :value="tipo">
-
-                    {{-- 2. Tipo de pichinga (tarjetas fáciles de ver) --}}
-                    <div>
-                        <label class="block text-xs font-bold uppercase text-gray-500 mb-2">Tipo de pichinga</label>
-
-                        <div x-show="op==='lavada'" class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2">
-                            @forelse($paraLavar as $i)
-                                <button type="button" @click="tipo=@js($i->tipo)" :class="tipo===@js($i->tipo) ? 'border-emerald-500 bg-emerald-50 ring-2 ring-emerald-200' : 'border-gray-200 hover:border-emerald-300 hover:bg-gray-50'" class="text-left rounded-lg border px-3 py-2.5 transition">
-                                    <div class="text-sm font-semibold text-gray-800">{{ $i->tipo }}</div>
-                                    <div class="text-xs text-gray-500">Hay {{ $i->disponible }}</div>
-                                </button>
-                            @empty
-                                <div class="sm:col-span-2 xl:col-span-3 text-sm text-gray-500 bg-gray-50 rounded-lg px-4 py-5 text-center">No hay tipos. Agréguelos en <button type="button" @click="tab='catalogo'" class="font-semibold text-azul-800 underline">Catálogo de tipos</button>.</div>
-                            @endforelse
+                    
+                    {{-- 2. Tipo de pichinga (lista igual que responsable) --}}
+                    <div class="grid md:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-medium text-gray-500 mb-1">Tipo de pichinga</label>
+                            <select x-show="op==='lavada'" name="tipo" x-model="tipo" :disabled="op!=='lavada'" required class="w-full rounded-lg border-gray-300 text-sm focus:border-azul-600 focus:ring-azul-600">
+                                <option value="">— Elegí el tipo —</option>
+                                @foreach($paraLavar as $i)<option value="{{ $i->tipo }}">{{ $i->tipo }} (hay {{ $i->disponible }})</option>@endforeach
+                            </select>
+                            <select x-show="op==='salida'" x-cloak name="tipo" x-model="tipo" :disabled="op!=='salida'" required class="w-full rounded-lg border-gray-300 text-sm focus:border-azul-600 focus:ring-azul-600">
+                                <option value="">— Elegí el tipo —</option>
+                                @foreach($paraSacar as $i)<option value="{{ $i->tipo }}">{{ $i->tipo }} (disponible {{ $i->disponible }})</option>@endforeach
+                            </select>
+                            @if($paraLavar->isEmpty())<p x-show="op==='lavada'" class="text-[11px] text-gray-400 mt-1">No hay tipos. Agréguelos en <button type="button" @click="tab='catalogo'" class="font-semibold text-azul-800 underline">Catálogo de tipos</button>.</p>@endif
+                            @if($paraSacar->isEmpty())<p x-show="op==='salida'" x-cloak class="text-[11px] text-gray-400 mt-1">No hay pichingas disponibles para sacar.</p>@endif
                         </div>
-
-                        <div x-show="op==='salida'" x-cloak class="grid sm:grid-cols-2 xl:grid-cols-3 gap-2">
-                            @forelse($paraSacar as $i)
-                                <button type="button" @click="tipo=@js($i->tipo)" :class="tipo===@js($i->tipo) ? 'border-amber-500 bg-amber-50 ring-2 ring-amber-200' : 'border-gray-200 hover:border-amber-300 hover:bg-gray-50'" class="text-left rounded-lg border px-3 py-2.5 transition">
-                                    <div class="text-sm font-semibold text-gray-800">{{ $i->tipo }}</div>
-                                    <div class="text-xs text-gray-500">Disponible <strong class="text-azul-950">{{ $i->disponible }}</strong></div>
-                                </button>
-                            @empty
-                                <div class="sm:col-span-2 xl:col-span-3 text-sm text-gray-500 bg-gray-50 rounded-lg px-4 py-5 text-center">No hay pichingas disponibles para sacar.</div>
-                            @endforelse
-                        </div>
+                        <div><label class="block text-xs font-medium text-gray-500 mb-1">Responsable</label><select name="responsable" required class="w-full rounded-lg border-gray-300 text-sm focus:border-azul-600 focus:ring-azul-600"><option value="">— Elegí —</option>@foreach($personal as $per)<option value="{{ $per->nombre }}" @selected(old('responsable', request('responsable'))===$per->nombre)>{{ $per->nombre }}</option>@endforeach</select></div>
                     </div>
 
                     {{-- 3. Datos --}}
-                    <div class="grid md:grid-cols-4 gap-3 items-end">
+                    <div class="grid md:grid-cols-3 gap-3 items-end">
                         <div><label class="block text-xs font-medium text-gray-500 mb-1">Cantidad</label><input type="number" name="cantidad" min="1" step="1" value="{{ old('cantidad') }}" required placeholder="0" class="w-full rounded-lg border-gray-300 text-lg font-bold focus:border-azul-600 focus:ring-azul-600"></div>
                         <div><label class="block text-xs font-medium text-gray-500 mb-1">Fecha</label><input type="date" name="fecha" value="{{ old('fecha', $fecha->format('Y-m-d')) }}" required class="w-full rounded-lg border-gray-300 text-sm focus:border-azul-600 focus:ring-azul-600"></div>
-                        <div><label class="block text-xs font-medium text-gray-500 mb-1">Responsable</label><select name="responsable" required class="w-full rounded-lg border-gray-300 text-sm focus:border-azul-600 focus:ring-azul-600"><option value="">— Elegí —</option>@foreach($personal as $per)<option value="{{ $per->nombre }}" @selected(old('responsable', request('responsable'))===$per->nombre)>{{ $per->nombre }}</option>@endforeach</select></div>
                         <div><label class="block text-xs font-medium text-gray-500 mb-1">Nota</label><input type="text" name="nota" value="{{ old('nota') }}" maxlength="255" placeholder="Opcional" class="w-full rounded-lg border-gray-300 text-sm focus:border-azul-600 focus:ring-azul-600"></div>
                     </div>
 
                     <div class="flex items-center justify-between gap-3 flex-wrap">
-                        <p class="text-xs text-gray-500"><span x-show="!tipo">Toque un tipo de pichinga arriba.</span><span x-show="tipo" x-cloak>Seleccionado: <strong x-text="tipo"></strong></span></p>
+                        <p class="text-xs text-gray-500"><span x-show="!tipo">Elija el tipo de pichinga.</span><span x-show="tipo" x-cloak>Seleccionado: <strong x-text="tipo"></strong></span></p>
                         <button :disabled="!tipo" :class="op==='lavada' ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-500 hover:bg-amber-600'" class="inline-flex items-center gap-2 text-white text-sm font-semibold px-6 py-2.5 rounded-lg disabled:opacity-40 disabled:cursor-not-allowed">
                             <i data-lucide="save" class="size-4"></i><span x-text="op==='lavada' ? 'Guardar lavado' : 'Guardar salida'"></span>
                         </button>
@@ -118,23 +108,30 @@
                 </div>
             </div>
 
-            {{-- Lateral: hoy + existencias --}}
-            <aside class="space-y-4">
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-white rounded-xl shadow p-4"><div class="text-xs text-gray-500">Lavadas hoy</div><div class="text-2xl font-bold text-emerald-700">{{ $resumenDia['lavadas'] }}</div></div>
-                    <div class="bg-white rounded-xl shadow p-4"><div class="text-xs text-gray-500">Salidas hoy</div><div class="text-2xl font-bold text-amber-600">{{ $resumenDia['salidas'] }}</div></div>
-                </div>
-                <div class="bg-white rounded-xl shadow p-4">
-                    <div class="flex items-center justify-between mb-3"><h3 class="text-xs font-bold uppercase text-azul-800">Existencias</h3><span class="text-xs bg-azul-50 text-azul-800 px-2 py-0.5 rounded-full">Total {{ $resumenDia['stock'] }}</span></div>
-                    <div class="divide-y divide-gray-100 max-h-[420px] overflow-y-auto">
+        </div>
+
+        {{-- ================= INVENTARIO ================= --}}
+        <div x-show="tab==='inventario'" x-cloak class="space-y-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white rounded-xl shadow p-4 flex items-center gap-3"><div class="size-11 rounded-xl bg-emerald-500/15 flex items-center justify-center shrink-0"><i data-lucide="arrow-down-to-line" class="size-5 text-emerald-600"></i></div><div><div class="text-xs text-gray-500">Lavadas hoy</div><div class="text-xl font-bold text-emerald-700">{{ $resumenDia['lavadas'] }}</div></div></div>
+                <div class="bg-white rounded-xl shadow p-4 flex items-center gap-3"><div class="size-11 rounded-xl bg-amber-500/15 flex items-center justify-center shrink-0"><i data-lucide="arrow-up-from-line" class="size-5 text-amber-600"></i></div><div><div class="text-xs text-gray-500">Salidas hoy</div><div class="text-xl font-bold text-amber-600">{{ $resumenDia['salidas'] }}</div></div></div>
+                <div class="bg-white rounded-xl shadow p-4 flex items-center gap-3"><div class="size-11 rounded-xl bg-azul-800/10 flex items-center justify-center shrink-0"><i data-lucide="boxes" class="size-5 text-azul-800"></i></div><div><div class="text-xs text-gray-500">Disponible total</div><div class="text-xl font-bold text-azul-950">{{ $resumenDia['stock'] }}</div></div></div>
+            </div>
+            <div class="bg-white rounded-xl shadow p-6">
+                <h3 class="flex items-center gap-2 text-sm font-bold uppercase text-azul-800 mb-4"><i data-lucide="boxes" class="size-4"></i> Existencias por tipo</h3>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm">
+                        <thead><tr class="text-left text-xs uppercase text-gray-500 border-b"><th class="py-2 pr-3">Tipo</th><th class="py-2 pr-3 text-center">Lavadas</th><th class="py-2 pr-3 text-center">Salidas</th><th class="py-2 pr-3 text-center">Disponible</th></tr></thead>
+                        <tbody>
                         @forelse($inventario->filter(fn ($i) => $i->activo || $i->disponible > 0) as $i)
-                            <div class="flex items-center justify-between gap-3 py-2"><span class="text-sm text-gray-700">{{ $i->tipo }}</span><span class="text-base font-bold {{ $i->disponible > 0 ? 'text-azul-950' : 'text-gray-300' }}">{{ $i->disponible }}</span></div>
+                            <tr class="border-b last:border-0"><td class="py-2.5 pr-3 font-medium text-gray-900">{{ $i->tipo }}@if(! $i->activo) <span class="text-[10px] bg-gray-100 text-gray-500 px-1.5 py-0.5 rounded-full">inactivo</span>@endif</td><td class="py-2.5 pr-3 text-center text-emerald-700 font-semibold">{{ $i->lavadas }}</td><td class="py-2.5 pr-3 text-center text-amber-700 font-semibold">{{ $i->salidas }}</td><td class="py-2.5 pr-3 text-center text-base font-bold {{ $i->disponible > 0 ? 'text-azul-950' : 'text-gray-400' }}">{{ $i->disponible }}</td></tr>
                         @empty
-                            <div class="text-sm text-gray-400 text-center py-4">Sin tipos.</div>
+                            <tr><td colspan="4" class="py-8 text-center text-gray-400">Todavía no hay inventario.</td></tr>
                         @endforelse
-                    </div>
+                        </tbody>
+                    </table>
                 </div>
-            </aside>
+            </div>
         </div>
 
         {{-- ================= MOVIMIENTOS DEL DÍA ================= --}}

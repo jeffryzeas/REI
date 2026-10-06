@@ -19,10 +19,10 @@
 
 ## Pichingas (pantalla directa para registrar)
 - Al entrar se abre directo en **Registrar**: dos botones grandes **Registrar lavados** / **Registrar salida**.
-- El tipo se elige tocando una tarjeta (muestra cuántas hay). En salida solo aparecen tipos con stock.
+- El tipo se elige en una lista desplegable, igual que el responsable. En salida solo aparecen tipos con stock.
 - Después de guardar se queda en la misma operación y con el mismo responsable, para registrar varios seguidos.
-- A un lado: lavadas hoy, salidas hoy y existencias por tipo.
-- Pestañas: Registrar · Movimientos del día · Catálogo de tipos · Mensaje.
+- Pestaña aparte **Inventario**: lavadas hoy, salidas hoy, disponible total y existencias por tipo.
+- Pestañas: Registrar · Inventario · Movimientos del día · Catálogo de tipos · Mensaje.
 - Catálogo ordenado (activos primero, por nombre) con lavadas, salidas, disponible, editar, activar/desactivar y eliminar.
 - Registro informativo queda como opción secundaria abajo del formulario.
 - Movimientos del día e Historial: **Editar** y **Eliminar** (solo admin); el inventario se recalcula y no puede quedar negativo.

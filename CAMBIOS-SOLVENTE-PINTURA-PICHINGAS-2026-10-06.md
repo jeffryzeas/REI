@@ -57,3 +57,10 @@ php artisan migrate
 - Los usuarios que tenían "Personal" ya NO ven Configuración de firmas hasta que el admin les marque el nuevo permiso
   (Usuarios → Editar → Módulos permitidos). El admin siempre tiene acceso.
 - No requiere migración.
+
+## Panel (inicio)
+- Se quitó el botón **Nuevo Despacho**; ahora el botón principal es **Nuevo informe** (Informe de estañones).
+- La tarjeta de pintura muestra las **cubetas disponibles**. Si alguna pintura está por agotarse, la tarjeta se pone **roja**.
+- Cada usuario solo ve las tarjetas de los módulos que tiene permitidos. Sin permiso de Despachos no ve:
+  tarjeta Despachos, métricas de despacho, últimos despachos ni el flujo del proceso.
+- Las alertas de inventario también se filtran por permiso.

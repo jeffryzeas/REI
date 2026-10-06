@@ -73,6 +73,7 @@ Route::get('/dashboard', function () {
         'alertas'         => $alertas,
         'invSolventes'    => \Illuminate\Support\Facades\Schema::hasTable('solventes') ? \App\Models\Solvente::where('estado', 'activo')->count() : 0,
         'invPinturas'     => \Illuminate\Support\Facades\Schema::hasTable('pinturas') ? \App\Models\Pintura::where('estado', 'activo')->count() : 0,
+        'pinturasPanel'   => \Illuminate\Support\Facades\Schema::hasTable('pinturas') ? \App\Models\Pintura::orderBy('nombre')->get() : collect(),
         'invInsumos'      => \Illuminate\Support\Facades\Schema::hasTable('insumos') ? \App\Models\Insumo::count() : 0,
         'invDesechos'     => \Illuminate\Support\Facades\Schema::hasTable('desechos') ? \App\Models\Desecho::whereMonth('fecha', now()->month)->whereYear('fecha', now()->year)->count() : 0,
         'invPichingas'    => \Illuminate\Support\Facades\Schema::hasTable('pichinga_movimientos') ? (int) \App\Models\PichingaMovimiento::where('movimiento', 'lavada')->whereDate('fecha', now()->toDateString())->sum('cantidad') : 0,

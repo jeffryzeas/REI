@@ -1,30 +1,35 @@
 <x-app-layout title="Panel">
+    @php $u = auth()->user(); $verDespachos = $u->puede('despachos'); @endphp
     <x-slot name="header">
         <div class="flex items-end justify-between flex-wrap gap-3">
             <div>
                 <h2 class="text-xl font-bold text-azul-950">Panel · Sistema de Trazabilidad</h2>
                 <p class="text-gray-500 text-sm">{{ ucfirst(now()->translatedFormat('l d \d\e F, Y')) }}</p>
             </div>
-            <a href="{{ route('despachos.create') }}"
+            @if($u->puede('informes_estanones'))
+            <a href="{{ route('informes-estanones.index') }}"
                class="inline-flex items-center gap-2 bg-oro-500 hover:bg-oro-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg">
-                <i data-lucide="truck" class="size-4"></i> Nuevo Despacho
+                <i data-lucide="file-spreadsheet" class="size-4"></i> Nuevo informe
             </a>
+            @endif
         </div>
     </x-slot>
 
-    {{-- Tarjetas de conteo --}}
-    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+    {{-- Tarjetas de conteo (solo de los módulos que el usuario tiene) --}}
         @php
             $cards = [
-                ['Boletas',      $totBoletas,      'boletas.index',      'azul-800',    'file-text'],
-                ['Órdenes',      $totOrdenes,      'ordenes.index',      'azul-800',    'clipboard-list'],
-                ['Pendientes',   $totPendientes,   'ordenes.index',      'red-500',     'clock'],
-                ['Despachos',    $totDespachos,    'despachos.index',    'azul-800',    'truck'],
-                ['Certificados', $totCertificados, 'certificados.index', 'emerald-500', 'award'],
-                ['Etiquetas',    $totEtiquetas,    'etiquetas.index',    'oro-500',     'tag'],
+                ['Boletas',      $totBoletas,      'boletas.index',      'azul-800',    'file-text',      'boletas'],
+                ['Órdenes',      $totOrdenes,      'ordenes.index',      'azul-800',    'clipboard-list', 'ordenes'],
+                ['Pendientes',   $totPendientes,   'ordenes.index',      'red-500',     'clock',          'ordenes'],
+                ['Despachos',    $totDespachos,    'despachos.index',    'azul-800',    'truck',          'despachos'],
+                ['Certificados', $totCertificados, 'certificados.index', 'emerald-500', 'award',          'certificados'],
+                ['Etiquetas',    $totEtiquetas,    'etiquetas.index',    'oro-500',     'tag',            'etiquetas'],
             ];
+            $cards = array_values(array_filter($cards, fn ($c) => $u->puede($c[5])));
         @endphp
-        @foreach ($cards as [$titulo, $valor, $ruta, $color, $icono])
+    @if(count($cards))
+    <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+        @foreach ($cards as [$titulo, $valor, $ruta, $color, $icono, $permiso])
             <a href="{{ route($ruta) }}"
                class="bg-white rounded-xl shadow p-5 border-l-4 border-{{ $color }} hover:shadow-md transition-shadow">
                 <div class="flex items-center justify-between">
@@ -35,23 +40,29 @@
             </a>
         @endforeach
     </div>
+    @endif
 
     {{-- Accesos rápidos --}}
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
-        <a href="{{ route('despachos.index') }}" class="bg-white rounded-xl shadow p-5 hover:shadow-md transition-shadow flex items-center gap-4">
-            <div class="size-12 rounded-xl bg-azul-800/10 flex items-center justify-center shrink-0"><i data-lucide="truck" class="size-5 text-azul-800"></i></div>
-            <div><div class="font-semibold text-azul-950">Registro de despacho</div><div class="text-xs text-gray-500">Crear y gestionar despachos</div></div>
+    @php
+        $accesos = array_values(array_filter([
+            ['informes-estanones.index', 'file-spreadsheet', 'bg-oro-500/10', 'text-oro-700', 'Informe de estañones', 'Crear y consultar informes', 'informes_estanones'],
+            ['despachos.index', 'truck', 'bg-azul-800/10', 'text-azul-800', 'Registro de despacho', 'Consultar y llenar despachos', 'despachos'],
+            ['ordenes.index', 'clipboard-list', 'bg-oro-500/10', 'text-oro-700', 'Órdenes de trabajo', 'Llenar datos del proceso', 'ordenes'],
+            ['certificados.index', 'award', 'bg-emerald-500/10', 'text-emerald-700', 'Certificados', 'Consultar e imprimir', 'certificados'],
+        ], fn ($a) => $u->puede($a[6])));
+    @endphp
+    @if(count($accesos))
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        @foreach($accesos as [$ruta, $icono, $fondo, $texto, $titulo, $sub, $permiso])
+        <a href="{{ route($ruta) }}" class="bg-white rounded-xl shadow p-5 hover:shadow-md transition-shadow flex items-center gap-4">
+            <div class="size-12 rounded-xl {{ $fondo }} flex items-center justify-center shrink-0"><i data-lucide="{{ $icono }}" class="size-5 {{ $texto }}"></i></div>
+            <div><div class="font-semibold text-azul-950">{{ $titulo }}</div><div class="text-xs text-gray-500">{{ $sub }}</div></div>
         </a>
-        <a href="{{ route('ordenes.index') }}" class="bg-white rounded-xl shadow p-5 hover:shadow-md transition-shadow flex items-center gap-4">
-            <div class="size-12 rounded-xl bg-oro-500/10 flex items-center justify-center shrink-0"><i data-lucide="clipboard-list" class="size-5 text-oro-700"></i></div>
-            <div><div class="font-semibold text-azul-950">Órdenes de trabajo</div><div class="text-xs text-gray-500">Llenar datos del proceso</div></div>
-        </a>
-        <a href="{{ route('certificados.index') }}" class="bg-white rounded-xl shadow p-5 hover:shadow-md transition-shadow flex items-center gap-4">
-            <div class="size-12 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0"><i data-lucide="award" class="size-5 text-emerald-700"></i></div>
-            <div><div class="font-semibold text-azul-950">Certificados</div><div class="text-xs text-gray-500">Consultar e imprimir</div></div>
-        </a>
+        @endforeach
     </div>
+    @endif
 
+    @if($verDespachos)
     {{-- Métricas del despacho --}}
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
         <div class="bg-white rounded-xl shadow p-5 flex items-center gap-4">
@@ -94,16 +105,37 @@
         </div>
     </div>
 
-    {{-- Inventarios (módulos nuevos) --}}
+    @endif
+
+    {{-- Inventarios --}}
+    @php
+        $cubDisp = $pinturasPanel->sum(fn ($p) => $p->disponible());
+        $pinturaBaja = $pinturasPanel->contains(fn ($p) => $p->porAgotarse());
+        $inv = array_values(array_filter([
+            ['Solventes activos', $invSolventes ?? 0, 'solventes.index', 'fuel', 'azul-800', 'solventes'],
+            ['Insumos', $invInsumos ?? 0, 'insumos.index', 'package-2', 'emerald-600', 'insumos'],
+            ['Desechos (mes)', $invDesechos ?? 0, 'desechos.index', 'trash-2', 'amber-600', 'desechos'],
+            ['Pichingas lavadas hoy', $invPichingas ?? 0, 'pichingas.index', 'washing-machine', 'azul-600', 'pichingas'],
+        ], fn ($c) => $u->puede($c[5])));
+        $verPintura = $u->puede('pinturas');
+    @endphp
+    @if($verPintura || count($inv))
     <h3 class="text-sm font-bold uppercase text-azul-800 mb-3">Inventarios</h3>
     <div class="grid grid-cols-2 md:grid-cols-5 gap-4 mb-6">
-        @php $inv = [
-            ['Solventes activos', $invSolventes ?? 0, 'solventes.index', 'fuel', 'azul-800'],
-            ['Pinturas activas', $invPinturas ?? 0, 'pinturas.index', 'paint-bucket', 'oro-500'],
-            ['Insumos', $invInsumos ?? 0, 'insumos.index', 'package-2', 'emerald-600'],
-            ['Desechos (mes)', $invDesechos ?? 0, 'desechos.index', 'trash-2', 'amber-600'],
-            ['Pichingas lavadas hoy', $invPichingas ?? 0, 'pichingas.index', 'washing-machine', 'azul-600'],
-        ]; @endphp
+        @if($verPintura)
+            <a href="{{ route('pinturas.index') }}" class="rounded-xl shadow p-4 hover:shadow-md transition flex flex-col gap-2 {{ $pinturaBaja ? 'bg-red-600 text-white ring-2 ring-red-300' : 'bg-white' }}">
+                <div class="flex items-center justify-between">
+                    <i data-lucide="{{ $pinturaBaja ? 'alert-triangle' : 'paint-bucket' }}" class="size-5 {{ $pinturaBaja ? 'text-white' : 'text-oro-500' }}"></i>
+                    <span class="text-2xl font-bold {{ $pinturaBaja ? 'text-white' : 'text-azul-950' }}">{{ rtrim(rtrim(number_format($cubDisp, 2), '0'), '.') }}</span>
+                </div>
+                <div class="text-xs {{ $pinturaBaja ? 'text-white font-semibold' : 'text-gray-500' }}">{{ $pinturaBaja ? '¡Poca pintura! Cubetas disponibles' : 'Cubetas de pintura disponibles' }}</div>
+                @if($pinturasPanel->count() > 1)
+                    <div class="text-[11px] leading-4 {{ $pinturaBaja ? 'text-white/90' : 'text-gray-400' }}">
+                        @foreach($pinturasPanel as $p)<div class="{{ $p->porAgotarse() ? 'font-bold' : '' }}">{{ $p->nombre }}: {{ rtrim(rtrim(number_format($p->disponible(), 2), '0'), '.') }}</div>@endforeach
+                    </div>
+                @endif
+            </a>
+        @endif
         @foreach ($inv as $c)
             <a href="{{ route($c[2]) }}" class="bg-white rounded-xl shadow p-4 hover:shadow-md transition flex flex-col gap-2">
                 <div class="flex items-center justify-between">
@@ -114,8 +146,13 @@
             </a>
         @endforeach
     </div>
+    @endif
 
-    @if(isset($alertas) && $alertas->count())
+    @php
+        $permAlerta = ['Insumo' => 'insumos', 'Pintura' => 'pinturas', 'Solvente' => 'solventes'];
+        $alertas = isset($alertas) ? $alertas->filter(fn ($a) => $u->puede($permAlerta[$a['tipo']] ?? '')) : collect();
+    @endphp
+    @if($alertas->count())
     <div class="bg-white rounded-xl shadow p-6 mb-6 border-l-4 border-red-400">
         <h3 class="flex items-center gap-2 text-sm font-bold uppercase text-red-600 mb-3"><i data-lucide="alert-triangle" class="size-4"></i> Alertas de inventario ({{ $alertas->count() }})</h3>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -132,6 +169,7 @@
     </div>
     @endif
 
+    @if($verDespachos)
     {{-- Flujo del proceso --}}
     <div class="bg-white rounded-xl shadow p-6">
         <h3 class="text-sm font-bold uppercase text-azul-800 mb-4">Flujo del proceso</h3>
@@ -144,4 +182,5 @@
             @endforeach
         </div>
     </div>
+    @endif
 </x-app-layout>

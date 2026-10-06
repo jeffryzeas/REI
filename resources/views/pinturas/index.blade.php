@@ -5,6 +5,7 @@
             <a href="{{ route('pinturas.create') }}" class="inline-flex items-center gap-2 bg-oro-500 hover:bg-oro-700 text-white text-sm font-semibold px-4 py-2.5 rounded-lg"><i data-lucide="plus" class="size-4"></i> Nueva pintura</a>
         </div>
     </x-slot>
+    <div class="bg-azul-50 border border-azul-100 rounded-xl px-4 py-3 text-sm text-gray-600 flex gap-3 mb-4"><i data-lucide="info" class="size-4 text-azul-800 mt-0.5 shrink-0"></i><div>Cada pintura se registra <strong>una sola vez</strong>. Cuando llegan más cubetas use <strong>Entrada</strong> en la misma pintura; no cree una pintura nueva.</div></div>
     <div class="bg-white rounded-xl shadow p-6">
         <form method="GET" class="flex flex-wrap items-center gap-2 mb-4">
             <div class="relative flex-1 min-w-[200px]"><i data-lucide="search" class="absolute left-3 top-2.5 size-4 text-gray-400"></i><input type="text" name="q" value="{{ request('q') }}" placeholder="Buscar pintura..." class="w-full rounded-lg border-gray-300 pl-9 text-sm focus:border-azul-600 focus:ring-azul-600"></div>
@@ -23,6 +24,8 @@
                         <td class="py-2.5 pr-3 text-center">{{ $p->estanonesPintados() }}</td>
                         <td class="py-2.5"><div class="flex items-center gap-3">
                             <a href="{{ route('pinturas.show', $p) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-azul-800 hover:text-oro-700"><i data-lucide="eye" class="size-3.5"></i> Ver</a>
+                            <a href="{{ route('pinturas.show', [$p, 'tab' => 'entrada']) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800"><i data-lucide="plus-circle" class="size-3.5"></i> Entrada</a>
+                            <a href="{{ route('pinturas.show', [$p, 'tab' => 'gasto']) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-800"><i data-lucide="minus-circle" class="size-3.5"></i> Gasto</a>
                             @if(auth()->user()->esAdmin())<form action="{{ route('pinturas.destroy', $p) }}" method="POST" data-confirm="¿Eliminar esta pintura y sus gastos?">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
                         </div></td>
                     </tr>

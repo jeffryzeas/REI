@@ -2,10 +2,13 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\Auditable;
 use Illuminate\Database\Eloquent\Model;
 
 class PinturaGasto extends Model
 {
+    use Auditable;
+
     protected $table = 'pintura_gastos';
     protected $guarded = [];
     protected $casts = ['fecha' => 'date', 'cubetas' => 'decimal:2', 'galones_pintura' => 'decimal:2', 'galones_thinner' => 'decimal:2'];

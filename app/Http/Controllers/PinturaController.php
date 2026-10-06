@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Pintura;
+use App\Models\PinturaEntrada;
 use App\Models\PinturaGasto;
 use App\Models\Personal;
 use Illuminate\Http\Request;
@@ -26,12 +27,22 @@ class PinturaController extends Controller
     public function create()
     {
         $pintura = new Pintura(['cubetas_total' => 0, 'alerta_minima' => 1]);
-        return view('pinturas.create', compact('pintura'));
+        $existentes = Pintura::orderBy('nombre')->get();
+        return view('pinturas.create', compact('pintura', 'existentes'));
     }
 
     public function store(Request $request)
     {
         $data = $this->validar($request);
+
+        // La pintura se registra UNA sola vez. Si ya existe, las cubetas nuevas
+        // se agregan como "Entrada" dentro de esa misma pintura.
+        $duplicada = $this->buscarDuplicada($data);
+        if ($duplicada) {
+            return redirect()->route('pinturas.show', [$duplicada, 'tab' => 'entrada'])
+                ->with('error', 'La pintura "' . $duplicada->nombre . '" ya existe. No se crea otra: registre las cubetas nuevas aquí, en la pestaña Entrada.');
+        }
+
         // Pintura es un catálogo permanente de inventario: no se finaliza.
         $data['estado'] = 'activo';
 
@@ -85,6 +96,12 @@ class PinturaController extends Controller
     public function update(Request $request, Pintura $pintura)
     {
         $data = $this->validar($request);
+        $duplicada = $this->buscarDuplicada($data, $pintura->id);
+        if ($duplicada) {
+            throw ValidationException::withMessages([
+                'nombre' => 'Ya existe otra pintura con ese nombre o código (' . $duplicada->nombre . ').',
+            ]);
+        }
         // El total no se modifica desde Editar: toda variación de inventario debe dejar una entrada registrada.
         unset($data['cubetas_total']);
         $data['estado'] = 'activo';
@@ -126,14 +143,7 @@ class PinturaController extends Controller
 
     public function gasto(Request $request, Pintura $pintura)
     {
-        $data = $request->validate([
-            'fecha'              => 'required|date',
-            'cubetas'            => 'required|numeric|gt:0',
-            'estanones_pintados' => 'nullable|integer|min:0',
-            'color'              => 'nullable|string|max:255',
-            'responsable'        => 'nullable|string|max:255',
-            'nota'               => 'nullable|string|max:255',
-        ]);
+        $data = $this->validarGasto($request);
 
         DB::transaction(function () use ($pintura, $data) {
             $actual = Pintura::whereKey($pintura->id)->lockForUpdate()->firstOrFail();
@@ -143,22 +153,95 @@ class PinturaController extends Controller
                     'cubetas' => 'No hay suficientes cubetas. Disponible: ' . $this->numero($disponible) . ' cub.',
                 ]);
             }
-
-            $guardar = $data;
-            $guardar['galones_pintura'] = round((float) $guardar['cubetas'] * PinturaGasto::GAL_PINTURA_POR_CUBETA, 2);
-            $guardar['galones_thinner'] = round((float) $guardar['cubetas'] * PinturaGasto::GAL_THINNER_POR_CUBETA, 2);
-            $actual->gastos()->create($guardar);
+            $actual->gastos()->create($this->calcularGalones($data));
         });
 
         return back()->with('ok', 'Gasto registrado. Galones calculados automáticamente.');
     }
 
-    public function borrarGasto(Pintura $pintura, PinturaGasto $gasto)
+    /** Corregir un gasto desde el historial. */
+    public function actualizarGasto(Request $request, Pintura $pintura, PinturaGasto $gasto)
+    {
+        abort_unless((int) $gasto->pintura_id === (int) $pintura->id, 404);
+        $data = $this->validarGasto($request);
+
+        DB::transaction(function () use ($pintura, $gasto, $data) {
+            $actual = Pintura::whereKey($pintura->id)->lockForUpdate()->firstOrFail();
+            $registro = PinturaGasto::whereKey($gasto->id)->lockForUpdate()->firstOrFail();
+            $disponible = $actual->disponible() + (float) $registro->cubetas;
+            if ((float) $data['cubetas'] > $disponible + 0.001) {
+                throw ValidationException::withMessages([
+                    'cubetas' => 'No hay suficientes cubetas para ese cambio. Máximo para este gasto: ' . $this->numero($disponible) . ' cub.',
+                ]);
+            }
+            $registro->update($this->calcularGalones($data));
+        });
+
+        return redirect()->to($this->volver($request, $pintura))->with('ok', 'Gasto corregido.');
+    }
+
+    public function borrarGasto(Request $request, Pintura $pintura, PinturaGasto $gasto)
     {
         abort_unless(auth()->user()->esAdmin(), 403, 'Solo el administrador puede eliminar.');
         abort_unless((int) $gasto->pintura_id === (int) $pintura->id, 404);
         $gasto->delete();
-        return back()->with('ok', 'Gasto eliminado.');
+        return redirect()->to($this->volver($request, $pintura))->with('ok', 'Gasto eliminado. El disponible se recalculó.');
+    }
+
+    /** Corregir una entrada: el total acumulado se ajusta por la diferencia. */
+    public function actualizarEntrada(Request $request, Pintura $pintura, PinturaEntrada $entrada)
+    {
+        abort_unless((int) $entrada->pintura_id === (int) $pintura->id, 404);
+        $data = $request->validate([
+            'fecha'       => 'required|date',
+            'cubetas'     => 'required|numeric|gt:0',
+            'descripcion' => 'nullable|string|max:255',
+            'responsable' => 'nullable|string|max:255',
+        ]);
+
+        DB::transaction(function () use ($pintura, $entrada, $data) {
+            $actual = Pintura::whereKey($pintura->id)->lockForUpdate()->firstOrFail();
+            $registro = PinturaEntrada::whereKey($entrada->id)->lockForUpdate()->firstOrFail();
+
+            $nuevoTotal = round((float) $actual->cubetas_total - (float) $registro->cubetas + (float) $data['cubetas'], 2);
+            $gastado = $actual->gastado();
+            if ($nuevoTotal + 0.001 < $gastado) {
+                throw ValidationException::withMessages([
+                    'cubetas' => 'Con ese cambio el inventario quedaría negativo: ya se gastaron ' . $this->numero($gastado) . ' cub. Corrija primero los gastos.',
+                ]);
+            }
+
+            $registro->update($data);
+            $actual->cubetas_total = $nuevoTotal;
+            $actual->save();
+        });
+
+        return redirect()->to($this->volver($request, $pintura))->with('ok', 'Entrada corregida. El total acumulado se ajustó.');
+    }
+
+    public function borrarEntrada(Request $request, Pintura $pintura, PinturaEntrada $entrada)
+    {
+        abort_unless(auth()->user()->esAdmin(), 403, 'Solo el administrador puede eliminar.');
+        abort_unless((int) $entrada->pintura_id === (int) $pintura->id, 404);
+
+        DB::transaction(function () use ($pintura, $entrada) {
+            $actual = Pintura::whereKey($pintura->id)->lockForUpdate()->firstOrFail();
+            $registro = PinturaEntrada::whereKey($entrada->id)->lockForUpdate()->firstOrFail();
+
+            $nuevoTotal = round((float) $actual->cubetas_total - (float) $registro->cubetas, 2);
+            $gastado = $actual->gastado();
+            if ($nuevoTotal + 0.001 < $gastado) {
+                throw ValidationException::withMessages([
+                    'cubetas' => 'No se puede eliminar esta entrada: el inventario quedaría negativo (ya se gastaron ' . $this->numero($gastado) . ' cub).',
+                ]);
+            }
+
+            $registro->delete();
+            $actual->cubetas_total = max(0, $nuevoTotal);
+            $actual->save();
+        });
+
+        return redirect()->to($this->volver($request, $pintura))->with('ok', 'Entrada eliminada. El total acumulado se ajustó.');
     }
 
     /** Informe PDF del historial filtrado (entradas, gastos o ambos). */
@@ -195,6 +278,48 @@ class PinturaController extends Controller
             'cubetas_total' => 'required|numeric|min:0',
             'alerta_minima' => 'required|numeric|min:0',
         ]);
+    }
+
+    private function validarGasto(Request $request): array
+    {
+        return $request->validate([
+            'fecha'              => 'required|date',
+            'cubetas'            => 'required|numeric|gt:0',
+            'estanones_pintados' => 'nullable|integer|min:0',
+            'color'              => 'nullable|string|max:255',
+            'responsable'        => 'nullable|string|max:255',
+            'nota'               => 'nullable|string|max:255',
+        ]);
+    }
+
+    private function calcularGalones(array $data): array
+    {
+        $data['galones_pintura'] = round((float) $data['cubetas'] * PinturaGasto::GAL_PINTURA_POR_CUBETA, 2);
+        $data['galones_thinner'] = round((float) $data['cubetas'] * PinturaGasto::GAL_THINNER_POR_CUBETA, 2);
+        return $data;
+    }
+
+    /** Busca una pintura ya registrada con el mismo nombre o el mismo código. */
+    private function buscarDuplicada(array $data, ?int $excepto = null): ?Pintura
+    {
+        $nombre = mb_strtolower(trim((string) ($data['nombre'] ?? '')));
+        $codigo = mb_strtolower(trim((string) ($data['codigo'] ?? '')));
+
+        return Pintura::query()
+            ->when($excepto, fn ($q) => $q->where('id', '<>', $excepto))
+            ->where(function ($w) use ($nombre, $codigo) {
+                $w->whereRaw('LOWER(TRIM(nombre)) = ?', [$nombre]);
+                if ($codigo !== '') {
+                    $w->orWhereRaw('LOWER(TRIM(codigo)) = ?', [$codigo]);
+                }
+            })
+            ->first();
+    }
+
+    private function volver(Request $request, Pintura $pintura): string
+    {
+        $url = (string) $request->input('volver', '');
+        return ($url !== '' && str_starts_with($url, url('/'))) ? $url : route('pinturas.show', [$pintura, 'tab' => 'historial']);
     }
 
     private function rangoHistorial(Request $request): array

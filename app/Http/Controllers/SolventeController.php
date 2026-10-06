@@ -130,19 +130,13 @@ class SolventeController extends Controller
         return redirect()->route('solventes.index')->with('ok', 'Solvente eliminado.');
     }
 
-    /** Registrar un consumo (retiro) diario sin permitir stock negativo. */
+    /**
+     * Registrar un consumo (retiro) diario sin permitir stock negativo.
+     * Se permite 0 galones para registrar estañones lavados con solvente sobrante.
+     */
     public function consumo(Request $request, Solvente $solvente)
     {
-        $data = $request->validate([
-            'fecha'             => 'required|date',
-            'persona'           => 'nullable|string|max:255',
-            'galones'           => 'required|numeric|gt:0',
-            'estanones_lavados' => 'nullable|integer|min:0',
-            'revisados'         => 'nullable|integer|min:0',
-            'pendientes'        => 'nullable|integer|min:0',
-            'nota'              => 'nullable|string|max:255',
-        ]);
-        $data['uso_vario'] = $request->boolean('uso_vario');
+        $data = $this->validarConsumo($request);
 
         DB::transaction(function () use ($solvente, $data) {
             $actual = Solvente::whereKey($solvente->id)->lockForUpdate()->firstOrFail();
@@ -160,24 +154,96 @@ class SolventeController extends Controller
                 ]);
             }
 
-            $guardar = $data;
-            if ($actual->proposito !== 'lavar' || $guardar['uso_vario']) {
-                $guardar['estanones_lavados'] = null;
-                $guardar['revisados'] = null;
-                $guardar['pendientes'] = null;
-            }
-            $actual->consumos()->create($guardar);
+            $actual->consumos()->create($this->prepararConsumo($actual, $data));
         });
 
-        return back()->with('ok', 'Retiro registrado.');
+        $mensaje = (float) $data['galones'] == 0.0
+            ? 'Lavado con solvente sobrante registrado (0 galones).'
+            : 'Retiro registrado.';
+        return back()->with('ok', $mensaje);
     }
 
-    public function borrarConsumo(Solvente $solvente, SolventeConsumo $consumo)
+    /** Corregir un retiro desde el historial. */
+    public function actualizarConsumo(Request $request, Solvente $solvente, SolventeConsumo $consumo)
+    {
+        abort_unless((int) $consumo->solvente_id === (int) $solvente->id, 404);
+        $data = $this->validarConsumo($request);
+
+        DB::transaction(function () use ($solvente, $consumo, $data) {
+            $actual = Solvente::whereKey($solvente->id)->lockForUpdate()->firstOrFail();
+            $registro = SolventeConsumo::whereKey($consumo->id)->lockForUpdate()->firstOrFail();
+
+            // Lo disponible si este retiro no existiera.
+            $disponible = $actual->disponible() + (float) $registro->galones;
+            if ((float) $data['galones'] > $disponible + 0.001) {
+                throw ValidationException::withMessages([
+                    'galones' => 'No hay suficiente solvente para ese cambio. Máximo para este retiro: ' . $this->numero($disponible) . ' gal.',
+                ]);
+            }
+
+            $registro->update($this->prepararConsumo($actual, $data));
+        });
+
+        return redirect()->to($this->volver($request, route('solventes.show', [$solvente, 'tab' => 'historial'])))
+            ->with('ok', 'Retiro corregido.');
+    }
+
+    public function borrarConsumo(Request $request, Solvente $solvente, SolventeConsumo $consumo)
     {
         abort_unless(auth()->user()->esAdmin(), 403, 'Solo el administrador puede eliminar.');
         abort_unless((int) $consumo->solvente_id === (int) $solvente->id, 404);
         $consumo->delete();
-        return back()->with('ok', 'Retiro eliminado.');
+        return redirect()->to($this->volver($request, route('solventes.show', [$solvente, 'tab' => 'historial'])))
+            ->with('ok', 'Retiro eliminado. El disponible se recalculó.');
+    }
+
+    private function validarConsumo(Request $request): array
+    {
+        $data = $request->validate([
+            'fecha'             => 'required|date',
+            'persona'           => 'nullable|string|max:255',
+            'galones'           => 'required|numeric|min:0',
+            'estanones_lavados' => 'nullable|integer|min:0',
+            'revisados'         => 'nullable|integer|min:0',
+            'pendientes'        => 'nullable|integer|min:0',
+            'nota'              => 'nullable|string|max:255',
+        ], [
+            'galones.min' => 'Los galones no pueden ser negativos.',
+        ]);
+        $data['uso_vario'] = $request->boolean('uso_vario');
+        return $data;
+    }
+
+    /** Limpia los campos según el propósito y valida el caso de 0 galones. */
+    private function prepararConsumo(Solvente $solvente, array $data): array
+    {
+        if ($solvente->proposito !== 'lavar' || $data['uso_vario']) {
+            $data['estanones_lavados'] = null;
+            $data['revisados'] = null;
+            $data['pendientes'] = null;
+        }
+
+        // Con 0 galones el registro solo tiene sentido si deja constancia de estañones
+        // trabajados (lavados con solvente sobrante).
+        if ((float) $data['galones'] == 0.0) {
+            $trabajados = (int) ($data['estanones_lavados'] ?? 0) + (int) ($data['revisados'] ?? 0) + (int) ($data['pendientes'] ?? 0);
+            if ($trabajados === 0) {
+                throw ValidationException::withMessages([
+                    'galones' => $solvente->proposito === 'lavar'
+                        ? 'Con 0 galones debe indicar los estañones lavados, revisados o pendientes (lavado con solvente sobrante). No marque "Uso vario".'
+                        : 'Un retiro de 0 galones solo se permite en solventes para lavar, indicando los estañones lavados con sobrante.',
+                ]);
+            }
+        }
+
+        return $data;
+    }
+
+    /** Regresa a la página desde donde se editó (solo URLs del mismo sistema). */
+    private function volver(Request $request, string $porDefecto): string
+    {
+        $url = (string) $request->input('volver', '');
+        return ($url !== '' && str_starts_with($url, url('/'))) ? $url : $porDefecto;
     }
 
     public function finalizar(Solvente $solvente)

@@ -144,6 +144,7 @@ Route::middleware('auth')->group(function () {
     // Inventario · Solventes
     Route::resource('solventes', SolventeController::class)->middleware(CheckModule::class . ':solventes');
     Route::post('solventes/{solvente}/consumo', [SolventeController::class, 'consumo'])->name('solventes.consumo')->middleware(CheckModule::class . ':solventes');
+    Route::put('solventes/{solvente}/consumo/{consumo}', [SolventeController::class, 'actualizarConsumo'])->name('solventes.consumo.actualizar')->middleware(CheckModule::class . ':solventes');
     Route::delete('solventes/{solvente}/consumo/{consumo}', [SolventeController::class, 'borrarConsumo'])->name('solventes.consumo.borrar')->middleware(CheckModule::class . ':solventes');
     Route::post('solventes/{solvente}/finalizar', [SolventeController::class, 'finalizar'])->name('solventes.finalizar')->middleware(CheckModule::class . ':solventes');
     Route::get('solventes/{solvente}/pdf', [SolventeController::class, 'pdf'])->name('solventes.pdf')->middleware(CheckModule::class . ':solventes');
@@ -154,6 +155,9 @@ Route::middleware('auth')->group(function () {
     Route::post('pinturas/{pintura}/gasto', [PinturaController::class, 'gasto'])->name('pinturas.gasto')->middleware(CheckModule::class . ':pinturas');
     Route::get('pinturas/{pintura}/pdf', [PinturaController::class, 'pdf'])->name('pinturas.pdf')->middleware(CheckModule::class . ':pinturas');
     Route::delete('pinturas/{pintura}/gasto/{gasto}', [PinturaController::class, 'borrarGasto'])->name('pinturas.gasto.borrar')->middleware(CheckModule::class . ':pinturas');
+    Route::put('pinturas/{pintura}/gasto/{gasto}', [PinturaController::class, 'actualizarGasto'])->name('pinturas.gasto.actualizar')->middleware(CheckModule::class . ':pinturas');
+    Route::put('pinturas/{pintura}/entrada/{entrada}', [PinturaController::class, 'actualizarEntrada'])->name('pinturas.entrada.actualizar')->middleware(CheckModule::class . ':pinturas');
+    Route::delete('pinturas/{pintura}/entrada/{entrada}', [PinturaController::class, 'borrarEntrada'])->name('pinturas.entrada.borrar')->middleware(CheckModule::class . ':pinturas');
 
     // Inventario · Insumos (trapos, fibra, alambrina, esponja, otros)
     Route::resource('insumos', InsumoController::class)->middleware(CheckModule::class . ':insumos');
@@ -170,10 +174,13 @@ Route::middleware('auth')->group(function () {
     Route::get('pichingas-historial', [PichingaController::class, 'historial'])->name('pichingas.historial')->middleware(CheckModule::class . ':pichingas');
     Route::get('pichingas-historial/pdf', [PichingaController::class, 'pdf'])->name('pichingas.pdf')->middleware(CheckModule::class . ':pichingas');
     Route::post('pichingas', [PichingaController::class, 'store'])->name('pichingas.store')->middleware(CheckModule::class . ':pichingas');
+    Route::get('pichingas-tipo/{tipo}', [PichingaController::class, 'show'])->name('pichingas.tipo.show')->middleware(CheckModule::class . ':pichingas');
+    Route::post('pichingas-tipo/{tipo}/movimiento', [PichingaController::class, 'movimientoTipo'])->name('pichingas.tipo.movimiento')->middleware(CheckModule::class . ':pichingas');
     Route::post('pichingas-tipo', [PichingaController::class, 'agregarTipo'])->name('pichingas.tipo')->middleware(CheckModule::class . ':pichingas');
     Route::put('pichingas-tipo/{tipo}', [PichingaController::class, 'actualizarTipo'])->name('pichingas.tipo.actualizar')->middleware(CheckModule::class . ':pichingas');
     Route::patch('pichingas-tipo/{tipo}/estado', [PichingaController::class, 'estadoTipo'])->name('pichingas.tipo.estado')->middleware(CheckModule::class . ':pichingas');
     Route::delete('pichingas-tipo/{tipo}', [PichingaController::class, 'borrarTipo'])->name('pichingas.tipo.borrar')->middleware(CheckModule::class . ':pichingas');
+    Route::put('pichingas/{pichinga}', [PichingaController::class, 'update'])->name('pichingas.update')->middleware(CheckModule::class . ':pichingas');
     Route::delete('pichingas/{pichinga}', [PichingaController::class, 'destroy'])->name('pichingas.destroy')->middleware(CheckModule::class . ':pichingas');
 
     // Mensajes / SMS (central)

@@ -5,7 +5,7 @@
                 <div class="size-10 rounded-xl bg-azul-50 text-azul-800 flex items-center justify-center"><i data-lucide="history" class="size-5"></i></div>
                 <div><h2 class="text-xl font-bold text-azul-950">Historial de Pichingas</h2><p class="text-sm text-gray-500">Consulta, filtros y trazabilidad completa de operaciones.</p></div>
             </div>
-            <a href="{{ route('pichingas.index') }}" class="inline-flex items-center gap-2 border border-gray-300 bg-white hover:bg-gray-50 text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="arrow-left" class="size-4"></i> Volver al control</a>
+            <a href="{{ route('pichingas.index') }}" class="inline-flex items-center gap-2 border border-gray-300 bg-white hover:bg-gray-50 text-sm font-semibold px-4 py-2 rounded-lg"><i data-lucide="arrow-left" class="size-4"></i> Volver a pichingas</a>
         </div>
     </x-slot>
 
@@ -41,22 +41,15 @@
                 <div><h3 class="font-bold text-azul-950">Detalle de operaciones</h3><p class="text-sm text-gray-500 mt-1">{{ \Illuminate\Support\Carbon::parse($desde)->format('d/m/Y') }} al {{ \Illuminate\Support\Carbon::parse($hasta)->format('d/m/Y') }}</p></div>
                 <span class="text-xs font-semibold text-gray-500 bg-gray-100 rounded-full px-3 py-1.5">{{ $resumen['registros'] }} registro(s)</span>
             </div>
-            <div class="overflow-x-auto">
+            <div class="overflow-x-auto px-6">
                 <table class="w-full text-sm">
-                    <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500"><tr><th class="px-6 py-3 text-left">Fecha</th><th class="px-4 py-3 text-left">Tipo / descripción</th><th class="px-4 py-3 text-center">Cantidad</th><th class="px-4 py-3 text-left">Operación</th><th class="px-4 py-3 text-left">Responsable</th><th class="px-4 py-3 text-left">Nota</th><th class="px-6 py-3"></th></tr></thead>
-                    <tbody class="divide-y divide-gray-100">
+                    <thead class="bg-gray-50 text-xs uppercase tracking-wide text-gray-500"><tr><th class="py-3 pr-3 text-left">Fecha</th><th class="py-3 pr-3 text-left">Tipo / descripción</th><th class="py-3 pr-3 text-left">Operación</th><th class="py-3 pr-3 text-center">Cantidad</th><th class="py-3 pr-3 text-left">Responsable</th><th class="py-3 pr-3 text-left">Nota</th><th class="py-3 text-right">Acciones</th></tr></thead>
+                    @php $volver = request()->fullUrl(); @endphp
                     @forelse($movimientos as $m)
-                        <tr class="hover:bg-gray-50/60">
-                            <td class="px-6 py-3.5 text-gray-500 whitespace-nowrap">{{ optional($m->fecha)->format('d/m/Y') }}</td>
-                            <td class="px-4 py-3.5 font-medium text-gray-900">{{ $m->tipo }}</td>
-                            <td class="px-4 py-3.5 text-center font-bold">{{ $m->cantidad }}</td>
-                            <td class="px-4 py-3.5">@if(!$m->cuenta)<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-azul-50 text-azul-800">Informativo</span>@elseif($m->movimiento==='lavada')<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">Entrada</span>@else<span class="px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700">Salida</span>@endif</td>
-                            <td class="px-4 py-3.5">{{ $m->responsable ?: '—' }}</td>
-                            <td class="px-4 py-3.5 text-gray-500">{{ $m->nota ?: '—' }}</td>
-                            <td class="px-6 py-3.5 text-right">@if(auth()->user()->esAdmin())<form action="{{ route('pichingas.destroy',$m) }}" method="POST" data-confirm="¿Eliminar este movimiento? Esta acción recalcula el inventario.">@csrf @method('DELETE')<button title="Eliminar movimiento" class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-4"></i></button></form>@endif</td>
-                        </tr>
-                    @empty<tr><td colspan="7" class="px-6 py-12 text-center text-gray-400">No hay movimientos con esos filtros.</td></tr>@endforelse
-                    </tbody>
+                        @include('pichingas._fila_movimiento', ['m' => $m, 'volver' => $volver, 'mostrarFecha' => true, 'mostrarTipo' => true, 'mostrarOperacion' => true, 'columnas' => 7])
+                    @empty
+                        <tbody><tr><td colspan="7" class="px-6 py-12 text-center text-gray-400">No hay movimientos con esos filtros.</td></tr></tbody>
+                    @endforelse
                 </table>
             </div>
             <div class="px-5 md:px-6 py-4 border-t border-gray-100">{{ $movimientos->links() }}</div>

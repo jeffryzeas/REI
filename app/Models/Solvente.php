@@ -84,7 +84,12 @@ class Solvente extends Model
             $l[] = '*' . $fecha . ':*';
             foreach ($items as $c) {
                 $g = rtrim(rtrim(number_format($c->galones, 2, '.', ''), '0'), '.');
-                $l[] = '👤 ' . ($c->persona ?? '—') . ': ' . $g . ' galones';
+                if ((float) $c->galones == 0.0) {
+                    $extra = $c->estanones_lavados ? ' · ' . (int) $c->estanones_lavados . ' estañones lavados' : '';
+                    $l[] = '👤 ' . ($c->persona ?? '—') . ': 0 galones (solvente sobrante)' . $extra;
+                } else {
+                    $l[] = '👤 ' . ($c->persona ?? '—') . ': ' . $g . ' galones';
+                }
             }
         }
 

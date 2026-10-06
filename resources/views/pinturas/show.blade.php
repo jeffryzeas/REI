@@ -75,21 +75,82 @@
                 <div class="rounded-lg border border-azul-100 bg-azul-50 px-4 py-3"><div class="text-[11px] uppercase font-semibold text-azul-700">Estañones pintados</div><div class="text-lg font-bold text-azul-900">{{ $totalPintadosPeriodo }}</div></div>
             </div>
 
+            @php $volver = request()->fullUrlWithQuery(['tab' => 'historial']); $esAdmin = auth()->user()->esAdmin(); @endphp
             @if($entradasHistorial)
             <div class="mb-6">
                 <h4 class="text-xs font-bold uppercase text-emerald-700 mb-2 flex items-center gap-2"><i data-lucide="arrow-down-to-line" class="size-4"></i> Entradas</h4>
-                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-gray-500 border-b"><th class="py-2 pr-3">Fecha</th><th class="py-2 pr-3 text-center">Cubetas</th><th class="py-2 pr-3">Descripción</th><th class="py-2 pr-3">Responsable</th></tr></thead><tbody>
-                    @forelse($entradasHistorial as $en)<tr class="border-b last:border-0"><td class="py-2 pr-3">{{ optional($en->fecha)->format('d/m/Y') }}</td><td class="py-2 pr-3 text-center font-semibold text-emerald-700">+{{ rtrim(rtrim(number_format($en->cubetas,2),'0'),'.') }}</td><td class="py-2 pr-3">{{ $en->descripcion ?? '—' }}</td><td class="py-2 pr-3">{{ $en->responsable ?? '—' }}</td></tr>@empty<tr><td colspan="4" class="py-5 text-center text-gray-400">Sin entradas en el período.</td></tr>@endforelse
-                </tbody></table></div><div class="mt-3">{{ $entradasHistorial->links() }}</div>
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-gray-500 border-b"><th class="py-2 pr-3">Fecha</th><th class="py-2 pr-3 text-center">Cubetas</th><th class="py-2 pr-3">Descripción</th><th class="py-2 pr-3">Responsable</th><th class="py-2 text-right">Acciones</th></tr></thead>
+                    @forelse($entradasHistorial as $en)
+                    <tbody x-data="{ editar: false }" class="border-b last:border-0">
+                        <tr x-show="!editar">
+                            <td class="py-2 pr-3 whitespace-nowrap">{{ optional($en->fecha)->format('d/m/Y') }}</td>
+                            <td class="py-2 pr-3 text-center font-semibold text-emerald-700">+{{ rtrim(rtrim(number_format($en->cubetas,2),'0'),'.') }}</td>
+                            <td class="py-2 pr-3">{{ $en->descripcion ?? '—' }}</td>
+                            <td class="py-2 pr-3">{{ $en->responsable ?? '—' }}</td>
+                            <td class="py-2 text-right whitespace-nowrap"><div class="inline-flex items-center gap-3">
+                                <button type="button" @click="editar=true" class="inline-flex items-center gap-1 text-xs font-semibold text-azul-800 hover:text-oro-700"><i data-lucide="pencil" class="size-3.5"></i> Editar</button>
+                                @if($esAdmin)<form action="{{ route('pinturas.entrada.borrar', [$pintura, $en]) }}" method="POST" data-confirm="¿Eliminar esta entrada? El total acumulado bajará {{ rtrim(rtrim(number_format($en->cubetas,2),'0'),'.') }} cub.">@csrf @method('DELETE')<input type="hidden" name="volver" value="{{ $volver }}"><button class="inline-flex items-center gap-1 text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i> Eliminar</button></form>@endif
+                            </div></td>
+                        </tr>
+                        <tr x-show="editar" x-cloak class="bg-emerald-50/60">
+                            <td colspan="5" class="p-3">
+                                <form action="{{ route('pinturas.entrada.actualizar', [$pintura, $en]) }}" method="POST" class="grid md:grid-cols-6 gap-3 items-end">
+                                    @csrf @method('PUT')
+                                    <input type="hidden" name="volver" value="{{ $volver }}">
+                                    <div><label class="block text-xs font-medium text-gray-500 mb-1">Fecha</label><input type="date" name="fecha" value="{{ optional($en->fecha)->format('Y-m-d') }}" required class="w-full rounded-lg border-gray-300 text-sm"></div>
+                                    <div><label class="block text-xs font-medium text-gray-500 mb-1">Cubetas</label><input type="number" min="0.01" step="0.01" name="cubetas" value="{{ rtrim(rtrim(number_format($en->cubetas,2,'.',''),'0'),'.') }}" required class="w-full rounded-lg border-gray-300 text-sm"></div>
+                                    <div class="md:col-span-2"><label class="block text-xs font-medium text-gray-500 mb-1">Descripción</label><input type="text" name="descripcion" value="{{ $en->descripcion }}" maxlength="255" class="w-full rounded-lg border-gray-300 text-sm"></div>
+                                    <div><label class="block text-xs font-medium text-gray-500 mb-1">Responsable</label><select name="responsable" class="w-full rounded-lg border-gray-300 text-sm"><option value="">—</option>@if($en->responsable && ! $personal->contains('nombre', $en->responsable))<option value="{{ $en->responsable }}" selected>{{ $en->responsable }}</option>@endif @foreach ($personal as $per)<option value="{{ $per->nombre }}" @selected($en->responsable===$per->nombre)>{{ $per->nombre }}</option>@endforeach</select></div>
+                                    <div class="flex gap-2 justify-end"><button type="button" @click="editar=false" class="px-2 py-2 text-xs font-semibold text-gray-500">Cancelar</button><button class="inline-flex items-center gap-1.5 bg-azul-800 hover:bg-oro-500 text-white text-xs font-semibold px-3 py-2 rounded-lg"><i data-lucide="check" class="size-3.5"></i> Guardar</button></div>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                    @empty
+                    <tbody><tr><td colspan="5" class="py-5 text-center text-gray-400">Sin entradas en el período.</td></tr></tbody>
+                    @endforelse
+                </table></div><div class="mt-3">{{ $entradasHistorial->links() }}</div>
             </div>
             @endif
 
             @if($gastosHistorial)
             <div>
                 <h4 class="text-xs font-bold uppercase text-amber-700 mb-2 flex items-center gap-2"><i data-lucide="arrow-up-from-line" class="size-4"></i> Gastos / salidas</h4>
-                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-gray-500 border-b"><th class="py-2 pr-3">Fecha</th><th class="py-2 pr-3 text-center">Cubetas</th><th class="py-2 pr-3 text-center">Pintados</th><th class="py-2 pr-3">Color</th><th class="py-2 pr-3">Responsable</th><th class="py-2"></th></tr></thead><tbody>
-                    @forelse($gastosHistorial as $g)<tr class="border-b last:border-0"><td class="py-2 pr-3">{{ optional($g->fecha)->format('d/m/Y') }}</td><td class="py-2 pr-3 text-center font-semibold text-amber-700">-{{ rtrim(rtrim(number_format($g->cubetas,2),'0'),'.') }}</td><td class="py-2 pr-3 text-center">{{ $g->estanones_pintados ?? '—' }}</td><td class="py-2 pr-3">{{ $g->color ?? '—' }}</td><td class="py-2 pr-3">{{ $g->responsable ?? '—' }}</td><td class="py-2 text-right">@if(auth()->user()->esAdmin())<form action="{{ route('pinturas.gasto.borrar', [$pintura, $g]) }}" method="POST" data-confirm="¿Eliminar gasto?">@csrf @method('DELETE')<button class="text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif</td></tr>@empty<tr><td colspan="6" class="py-5 text-center text-gray-400">Sin gastos en el período.</td></tr>@endforelse
-                </tbody></table></div><div class="mt-3">{{ $gastosHistorial->links() }}</div>
+                <div class="overflow-x-auto"><table class="w-full text-sm"><thead><tr class="text-left text-xs uppercase text-gray-500 border-b"><th class="py-2 pr-3">Fecha</th><th class="py-2 pr-3 text-center">Cubetas</th><th class="py-2 pr-3 text-center">Pintados</th><th class="py-2 pr-3">Color</th><th class="py-2 pr-3">Responsable</th><th class="py-2 pr-3">Nota</th><th class="py-2 text-right">Acciones</th></tr></thead>
+                    @forelse($gastosHistorial as $g)
+                    <tbody x-data="{ editar: false }" class="border-b last:border-0">
+                        <tr x-show="!editar">
+                            <td class="py-2 pr-3 whitespace-nowrap">{{ optional($g->fecha)->format('d/m/Y') }}</td>
+                            <td class="py-2 pr-3 text-center font-semibold text-amber-700">-{{ rtrim(rtrim(number_format($g->cubetas,2),'0'),'.') }}</td>
+                            <td class="py-2 pr-3 text-center">{{ $g->estanones_pintados ?? '—' }}</td>
+                            <td class="py-2 pr-3">{{ $g->color ?? '—' }}</td>
+                            <td class="py-2 pr-3">{{ $g->responsable ?? '—' }}</td>
+                            <td class="py-2 pr-3 text-gray-500">{{ $g->nota ?: '—' }}</td>
+                            <td class="py-2 text-right whitespace-nowrap"><div class="inline-flex items-center gap-3">
+                                <button type="button" @click="editar=true" class="inline-flex items-center gap-1 text-xs font-semibold text-azul-800 hover:text-oro-700"><i data-lucide="pencil" class="size-3.5"></i> Editar</button>
+                                @if($esAdmin)<form action="{{ route('pinturas.gasto.borrar', [$pintura, $g]) }}" method="POST" data-confirm="¿Eliminar este gasto? Las cubetas vuelven al disponible.">@csrf @method('DELETE')<input type="hidden" name="volver" value="{{ $volver }}"><button class="inline-flex items-center gap-1 text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i> Eliminar</button></form>@endif
+                            </div></td>
+                        </tr>
+                        <tr x-show="editar" x-cloak class="bg-amber-50/60">
+                            <td colspan="7" class="p-3">
+                                <form action="{{ route('pinturas.gasto.actualizar', [$pintura, $g]) }}" method="POST" class="grid md:grid-cols-6 gap-3 items-end">
+                                    @csrf @method('PUT')
+                                    <input type="hidden" name="volver" value="{{ $volver }}">
+                                    <div><label class="block text-xs font-medium text-gray-500 mb-1">Fecha</label><input type="date" name="fecha" value="{{ optional($g->fecha)->format('Y-m-d') }}" required class="w-full rounded-lg border-gray-300 text-sm"></div>
+                                    <div><label class="block text-xs font-medium text-gray-500 mb-1">Cubetas</label><input type="number" min="0.01" step="0.01" name="cubetas" value="{{ rtrim(rtrim(number_format($g->cubetas,2,'.',''),'0'),'.') }}" required class="w-full rounded-lg border-gray-300 text-sm"></div>
+                                    <div><label class="block text-xs font-medium text-gray-500 mb-1">Estañones pintados</label><input type="number" min="0" name="estanones_pintados" value="{{ $g->estanones_pintados }}" class="w-full rounded-lg border-gray-300 text-sm"></div>
+                                    <div><label class="block text-xs font-medium text-gray-500 mb-1">Color</label><input type="text" name="color" value="{{ $g->color }}" maxlength="255" class="w-full rounded-lg border-gray-300 text-sm"></div>
+                                    <div><label class="block text-xs font-medium text-gray-500 mb-1">Responsable</label><select name="responsable" class="w-full rounded-lg border-gray-300 text-sm"><option value="">—</option>@if($g->responsable && ! $personal->contains('nombre', $g->responsable))<option value="{{ $g->responsable }}" selected>{{ $g->responsable }}</option>@endif @foreach ($personal as $per)<option value="{{ $per->nombre }}" @selected($g->responsable===$per->nombre)>{{ $per->nombre }}</option>@endforeach</select></div>
+                                    <div><label class="block text-xs font-medium text-gray-500 mb-1">Nota</label><input type="text" name="nota" value="{{ $g->nota }}" maxlength="255" class="w-full rounded-lg border-gray-300 text-sm"></div>
+                                    <div class="md:col-span-6 flex gap-2 justify-end"><button type="button" @click="editar=false" class="px-2 py-2 text-xs font-semibold text-gray-500">Cancelar</button><button class="inline-flex items-center gap-1.5 bg-azul-800 hover:bg-oro-500 text-white text-xs font-semibold px-3 py-2 rounded-lg"><i data-lucide="check" class="size-3.5"></i> Guardar cambios</button></div>
+                                </form>
+                            </td>
+                        </tr>
+                    </tbody>
+                    @empty
+                    <tbody><tr><td colspan="7" class="py-5 text-center text-gray-400">Sin gastos en el período.</td></tr></tbody>
+                    @endforelse
+                </table></div><div class="mt-3">{{ $gastosHistorial->links() }}</div>
             </div>
             @endif
         </div>

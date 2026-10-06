@@ -44,64 +44,11 @@ class PichingaController extends Controller
             ->select('responsable')->distinct()->whereNotNull('responsable')->where('responsable', '<>', '')
             ->orderBy('responsable')->pluck('responsable');
         $tiposCatalogo = PichingaTipo::orderByDesc('activo')->orderBy('nombre')->get();
-        $informativos = $movs->where('cuenta', false)->values();
 
         return view('pichingas.index', compact(
-            'fecha', 'inventario', 'disponiblePorTipo', 'resumenDia', 'sms',
-            'personal', 'responsables', 'tiposCatalogo', 'informativos'
+            'fecha', 'movs', 'inventario', 'disponiblePorTipo', 'resumenDia', 'sms',
+            'personal', 'responsables', 'tiposCatalogo'
         ));
-    }
-
-    /** Ficha de un tipo de pichinga: resumen, entrada, salida e historial (igual que solvente/pintura). */
-    public function show(PichingaTipo $tipo, Request $request)
-    {
-        [$desde, $hasta] = $this->rangoFicha($request);
-
-        $todos = PichingaMovimiento::where('cuenta', true)->where('tipo', $tipo->nombre);
-        $totales = [
-            'lavadas'    => (int) (clone $todos)->where('movimiento', 'lavada')->sum('cantidad'),
-            'salidas'    => (int) (clone $todos)->where('movimiento', 'salida')->sum('cantidad'),
-            'hoy_lavadas'=> (int) (clone $todos)->where('movimiento', 'lavada')->whereDate('fecha', now()->toDateString())->sum('cantidad'),
-            'hoy_salidas'=> (int) (clone $todos)->where('movimiento', 'salida')->whereDate('fecha', now()->toDateString())->sum('cantidad'),
-        ];
-        $totales['disponible'] = $totales['lavadas'] - $totales['salidas'];
-
-        $periodo = (clone $todos)->whereBetween('fecha', [$desde, $hasta]);
-        $totalesPeriodo = [
-            'lavadas' => (int) (clone $periodo)->where('movimiento', 'lavada')->sum('cantidad'),
-            'salidas' => (int) (clone $periodo)->where('movimiento', 'salida')->sum('cantidad'),
-        ];
-        $movimientos = $periodo->orderByDesc('fecha')->orderByDesc('id')->paginate(20)->withQueryString();
-
-        $personal = Personal::where('activo', true)->orderBy('nombre')->get();
-
-        return view('pichingas.show', compact('tipo', 'totales', 'totalesPeriodo', 'movimientos', 'desde', 'hasta', 'personal'));
-    }
-
-    /** Entrada (lavado) o salida registrada desde la ficha del tipo. */
-    public function movimientoTipo(Request $request, PichingaTipo $tipo)
-    {
-        $data = $request->validate([
-            'fecha'       => 'required|date',
-            'cantidad'    => 'required|integer|min:1|max:999999',
-            'movimiento'  => 'required|in:lavada,salida',
-            'responsable' => 'required|string|max:255',
-            'nota'        => 'nullable|string|max:255',
-        ], [
-            'responsable.required' => 'Seleccione la persona responsable del movimiento.',
-        ]);
-        $data['tipo'] = $tipo->nombre;
-        $data['cuenta'] = true;
-        $data['nota'] = isset($data['nota']) && trim((string) $data['nota']) !== '' ? trim((string) $data['nota']) : null;
-
-        $this->registrar($data);
-
-        $mensaje = $data['movimiento'] === 'lavada'
-            ? 'Entrada registrada: +' . $data['cantidad'] . ' ' . $tipo->nombre . '.'
-            : 'Salida registrada: -' . $data['cantidad'] . ' ' . $tipo->nombre . '.';
-
-        return redirect()->route('pichingas.tipo.show', [$tipo, 'tab' => $data['movimiento'] === 'lavada' ? 'entrada' : 'salida'])
-            ->with('ok', $mensaje);
     }
 
     /** Corregir un movimiento desde el historial sin dejar inventario negativo. */
@@ -184,9 +131,15 @@ class PichingaController extends Controller
 
         $mensaje = ! $data['cuenta']
             ? 'Registro informativo guardado. No modifica el inventario.'
-            : ($data['movimiento'] === 'lavada' ? 'Lavado registrado. El stock aumentó correctamente.' : 'Salida registrada. El stock fue descontado.');
+            : ($data['movimiento'] === 'lavada' ? 'Lavado registrado: +' . $data['cantidad'] . ' ' . $data['tipo'] . '.' : 'Salida registrada: -' . $data['cantidad'] . ' ' . $data['tipo'] . '.');
 
-        return redirect()->route('pichingas.index', ['fecha' => $data['fecha'], 'tab' => $data['cuenta'] ? 'inventario' : 'informativos'])->with('ok', $mensaje);
+        $op = ! $data['cuenta'] ? 'informativo' : $data['movimiento'];
+        // Se conserva la operación y el responsable para registrar varios seguidos.
+        return redirect()->route('pichingas.index', array_filter([
+            'fecha' => $data['fecha'],
+            'op' => $op,
+            'responsable' => $data['responsable'],
+        ]))->with('ok', $mensaje);
     }
 
     public function historial(Request $request)
@@ -458,18 +411,6 @@ class PichingaController extends Controller
     {
         $url = (string) $request->input('volver', '');
         return ($url !== '' && str_starts_with($url, url('/'))) ? $url : url()->previous();
-    }
-
-    /** Rango de la ficha: mes actual por defecto. */
-    private function rangoFicha(Request $request): array
-    {
-        $request->validate(['desde' => 'nullable|date', 'hasta' => 'nullable|date']);
-        $desde = $request->filled('desde') ? Carbon::parse($request->desde)->toDateString() : now()->startOfMonth()->toDateString();
-        $hasta = $request->filled('hasta') ? Carbon::parse($request->hasta)->toDateString() : now()->endOfMonth()->toDateString();
-        if ($desde > $hasta) {
-            throw ValidationException::withMessages(['hasta' => 'La fecha final debe ser igual o posterior a la fecha inicial.']);
-        }
-        return [$desde, $hasta];
     }
 
     private function inventarioActual()

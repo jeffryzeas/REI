@@ -17,12 +17,15 @@
   - Editar/eliminar una entrada ajusta el total acumulado; no deja inventario negativo.
   - Editar un gasto recalcula galones de pintura y thinner automáticamente.
 
-## Pichingas (rediseño ordenado, igual que solvente/pintura)
-- Pantalla principal: tarjetas de resumen + lista de **tipos** con Entradas, Salidas, Disponible.
-  Botón **Abrir** en cada tipo. Pestañas: Tipos e inventario · Informativos · Mensaje.
-- Ficha de cada tipo (nueva): pestañas **Resumen · Entrada (lavado) · Salida · Historial**.
-- Historial (ficha, informativos e historial general): **Editar** y **Eliminar** (solo admin).
-  Al editar se recalcula el inventario y se bloquea si quedaría negativo.
+## Pichingas (pantalla directa para registrar)
+- Al entrar se abre directo en **Registrar**: dos botones grandes **Registrar lavados** / **Registrar salida**.
+- El tipo se elige tocando una tarjeta (muestra cuántas hay). En salida solo aparecen tipos con stock.
+- Después de guardar se queda en la misma operación y con el mismo responsable, para registrar varios seguidos.
+- A un lado: lavadas hoy, salidas hoy y existencias por tipo.
+- Pestañas: Registrar · Movimientos del día · Catálogo de tipos · Mensaje.
+- Catálogo ordenado (activos primero, por nombre) con lavadas, salidas, disponible, editar, activar/desactivar y eliminar.
+- Registro informativo queda como opción secundaria abajo del formulario.
+- Movimientos del día e Historial: **Editar** y **Eliminar** (solo admin); el inventario se recalcula y no puede quedar negativo.
 
 ## Auditoría
 - Retiros de solvente, entradas y gastos de pintura ahora quedan en Auditoría al crear, editar o eliminar.

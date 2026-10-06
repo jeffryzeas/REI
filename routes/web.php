@@ -174,8 +174,6 @@ Route::middleware('auth')->group(function () {
     Route::get('pichingas-historial', [PichingaController::class, 'historial'])->name('pichingas.historial')->middleware(CheckModule::class . ':pichingas');
     Route::get('pichingas-historial/pdf', [PichingaController::class, 'pdf'])->name('pichingas.pdf')->middleware(CheckModule::class . ':pichingas');
     Route::post('pichingas', [PichingaController::class, 'store'])->name('pichingas.store')->middleware(CheckModule::class . ':pichingas');
-    Route::get('pichingas-tipo/{tipo}', [PichingaController::class, 'show'])->name('pichingas.tipo.show')->middleware(CheckModule::class . ':pichingas');
-    Route::post('pichingas-tipo/{tipo}/movimiento', [PichingaController::class, 'movimientoTipo'])->name('pichingas.tipo.movimiento')->middleware(CheckModule::class . ':pichingas');
     Route::post('pichingas-tipo', [PichingaController::class, 'agregarTipo'])->name('pichingas.tipo')->middleware(CheckModule::class . ':pichingas');
     Route::put('pichingas-tipo/{tipo}', [PichingaController::class, 'actualizarTipo'])->name('pichingas.tipo.actualizar')->middleware(CheckModule::class . ':pichingas');
     Route::patch('pichingas-tipo/{tipo}/estado', [PichingaController::class, 'estadoTipo'])->name('pichingas.tipo.estado')->middleware(CheckModule::class . ':pichingas');

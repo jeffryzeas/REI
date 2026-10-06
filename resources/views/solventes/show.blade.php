@@ -6,10 +6,31 @@
                 <h2 class="text-xl font-bold text-azul-950">{{ $solvente->nombre }}</h2>
                 @if($solvente->codigo)<span class="font-mono text-xs text-gray-400">· {{ $solvente->codigo }}</span>@endif
                 <span class="px-3 py-1 rounded-full text-xs font-bold {{ $solvente->estado === 'finalizado' ? 'bg-gray-200 text-gray-600' : 'bg-emerald-100 text-emerald-700' }}">{{ strtoupper($solvente->estado) }}</span>
+                @if($solvente->estado === 'finalizado' && $solvente->disponible() > 0.001)<span class="px-3 py-1 rounded-full text-xs font-bold {{ $solvente->saldo_tipo === 'sobrante' ? 'bg-azul-50 text-azul-800' : 'bg-amber-100 text-amber-700' }}">{{ $solvente->saldo_tipo === 'sobrante' ? 'SOBRANTE' : 'FALTANTE' }} {{ rtrim(rtrim(number_format($solvente->disponible(),2),'0'),'.') }} GAL</span>@endif
             </div>
             <div class="flex items-center gap-2">
                 <a href="{{ route('solventes.edit', $solvente) }}" class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-50 text-sm font-semibold px-3 py-2 rounded-lg"><i data-lucide="pencil" class="size-4"></i> Editar</a>
-                <form action="{{ route('solventes.finalizar', $solvente) }}" method="POST">@csrf<button class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-50 text-sm font-semibold px-3 py-2 rounded-lg"><i data-lucide="flag" class="size-4"></i> {{ $solvente->estado === 'finalizado' ? 'Reabrir' : 'Finalizar' }}</button></form>
+                @if($solvente->estado === 'finalizado')
+                    <form action="{{ route('solventes.finalizar', $solvente) }}" method="POST" data-confirm="¿Reabrir este estañón?">@csrf<button class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-50 text-sm font-semibold px-3 py-2 rounded-lg"><i data-lucide="rotate-ccw" class="size-4"></i> Reabrir</button></form>
+                @else
+                    <div class="relative" x-data="{ abrir: false }">
+                        <button type="button" @click="abrir = !abrir" class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-50 text-sm font-semibold px-3 py-2 rounded-lg"><i data-lucide="flag" class="size-4"></i> Finalizar</button>
+                        <div x-show="abrir" x-cloak @click.outside="abrir=false" class="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-lg ring-1 ring-gray-200 p-4 z-20">
+                            <form action="{{ route('solventes.finalizar', $solvente) }}" method="POST" class="space-y-3">
+                                @csrf
+                                <div class="text-sm font-bold text-azul-950">Finalizar estañón</div>
+                                @if($solvente->disponible() > 0.001)
+                                    <div class="text-xs text-gray-500">Quedan <strong>{{ rtrim(rtrim(number_format($solvente->disponible(),2),'0'),'.') }} gal</strong> en el sistema. ¿Ese saldo es…?</div>
+                                    <label class="flex items-center gap-2 text-sm"><input type="radio" name="saldo_tipo" value="faltante" checked class="text-azul-600"> Faltante <span class="text-xs text-gray-400">(lo normal)</span></label>
+                                    <label class="flex items-center gap-2 text-sm"><input type="radio" name="saldo_tipo" value="sobrante" class="text-azul-600"> Sobrante</label>
+                                @else
+                                    <div class="text-xs text-gray-500">Se consumió completo, sin saldo.</div>
+                                @endif
+                                <button class="w-full inline-flex items-center justify-center gap-2 bg-azul-800 hover:bg-oro-500 text-white text-sm font-semibold px-3 py-2 rounded-lg"><i data-lucide="flag" class="size-4"></i> Confirmar</button>
+                            </form>
+                        </div>
+                    </div>
+                @endif
                 <a href="{{ route('solventes.index') }}" class="inline-flex items-center gap-2 border border-gray-300 hover:bg-gray-50 text-sm px-3 py-2 rounded-lg"><i data-lucide="arrow-left" class="size-4"></i> Volver</a>
             </div>
         </div>

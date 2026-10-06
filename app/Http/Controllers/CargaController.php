@@ -108,6 +108,7 @@ class CargaController extends Controller
 
     public function destroy(Carga $carga)
     {
+        abort_unless(auth()->user()->esAdmin(), 403, 'Solo el administrador puede eliminar.');
         $codigo = $carga->codigo;
         $titulo = $carga->titulo;
         $carga->delete();

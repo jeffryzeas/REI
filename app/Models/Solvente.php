@@ -70,6 +70,19 @@ class Solvente extends Model
         return (int) ($ult->pendientes ?? 0);
     }
 
+    /** Texto del saldo al finalizar: faltante (lo normal) o sobrante. */
+    public function textoSaldoFinal(): string
+    {
+        $saldo = $this->disponible();
+        if ($saldo <= 0.001) {
+            return '✅ Sin saldo: se consumió completo.';
+        }
+        $g = rtrim(rtrim(number_format($saldo, 2, '.', ''), '0'), '.');
+        return ($this->saldo_tipo === 'sobrante')
+            ? '➕ *Saldo sobrante:* ' . $g . ' galones'
+            : '⚠️ *Saldo faltante:* ' . $g . ' galones';
+    }
+
     /** Genera el texto del SMS listo para WhatsApp. */
     public function textoSms(): string
     {
@@ -104,7 +117,8 @@ class Solvente extends Model
 
         if ($this->estado === 'finalizado') {
             $l[] = '';
-            $l[] = '🏁 *ESTAÑÓN FINALIZADO* — saldo ' . $disp . ' gal.';
+            $l[] = '🏁 *ESTAÑÓN FINALIZADO*';
+            $l[] = $this->textoSaldoFinal();
         }
 
         return implode("\n", $l);

@@ -31,9 +31,22 @@
 - Retiros de solvente, entradas y gastos de pintura ahora quedan en Auditoría al crear, editar o eliminar.
 
 ## Instalación
-- No hay migraciones nuevas (no cambia la base de datos).
 - Como hay vistas nuevas con clases Tailwind, recompilar:
   ```
   npm run build
   php artisan optimize:clear
   ```
+
+## Ajustes adicionales
+- **Pintura**: una vez registrada **no se puede eliminar** (ni siquiera el admin). Los errores se corrigen editando entradas/gastos.
+- **SMS de pichingas**: el título ahora es **"Lavado del día"** y solo muestra lavados (las salidas no salen).
+- **Estañón finalizado**: al finalizar se elige si el saldo es **Faltante** (por defecto) o **Sobrante**.
+  El mensaje dice: `🏁 ESTAÑÓN FINALIZADO` + `⚠️ Saldo faltante: X galones` (o `➕ Saldo sobrante`).
+  Si se reabre, el saldo se limpia.
+- **Usuarios no admin**: solo editan. Eliminar sigue siendo solo del administrador; se agregó también a "Eliminar carga completa".
+
+### Esta parte SÍ requiere migración
+```
+php artisan migrate
+```
+(agrega la columna `saldo_tipo` a `solventes`; no borra datos)

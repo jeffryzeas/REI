@@ -26,7 +26,6 @@
                             <a href="{{ route('pinturas.show', $p) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-azul-800 hover:text-oro-700"><i data-lucide="eye" class="size-3.5"></i> Ver</a>
                             <a href="{{ route('pinturas.show', [$p, 'tab' => 'entrada']) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 hover:text-emerald-800"><i data-lucide="plus-circle" class="size-3.5"></i> Entrada</a>
                             <a href="{{ route('pinturas.show', [$p, 'tab' => 'gasto']) }}" class="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 hover:text-amber-800"><i data-lucide="minus-circle" class="size-3.5"></i> Gasto</a>
-                            @if(auth()->user()->esAdmin())<form action="{{ route('pinturas.destroy', $p) }}" method="POST" data-confirm="¿Eliminar esta pintura y sus gastos?">@csrf @method('DELETE')<button class="inline-flex items-center text-xs font-semibold text-red-500 hover:text-red-700"><i data-lucide="trash-2" class="size-3.5"></i></button></form>@endif
                         </div></td>
                     </tr>
                 @empty

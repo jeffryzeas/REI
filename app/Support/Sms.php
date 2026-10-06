@@ -100,7 +100,7 @@ class Sms
         $l[] = '📝 *' . mb_strtoupper($responsable ?: 'PICHINGAS LAVADAS') . '*';
         $l[] = '📅 ' . $fecha->format('d/m/Y');
         $l[] = '';
-        $l[] = '📊 *Movimiento del día*';
+        $l[] = '🧼 *Lavado del día*';
 
         $hoy = PichingaMovimiento::whereDate('fecha', $f)->where('movimiento', 'lavada');
         if ($responsable) {

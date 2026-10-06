@@ -246,17 +246,27 @@ class SolventeController extends Controller
         return ($url !== '' && str_starts_with($url, url('/'))) ? $url : $porDefecto;
     }
 
-    public function finalizar(Solvente $solvente)
+    public function finalizar(Request $request, Solvente $solvente)
     {
-        DB::transaction(function () use ($solvente) {
+        $request->validate(['saldo_tipo' => 'nullable|in:faltante,sobrante']);
+
+        $mensaje = DB::transaction(function () use ($solvente, $request) {
             $actual = Solvente::whereKey($solvente->id)->lockForUpdate()->firstOrFail();
             if ($actual->estado === 'finalizado') {
-                $actual->update(['estado' => 'activo', 'fecha_finalizado' => null]);
-            } else {
-                $actual->update(['estado' => 'finalizado', 'fecha_finalizado' => now()]);
+                $actual->update(['estado' => 'activo', 'fecha_finalizado' => null, 'saldo_tipo' => null]);
+                return 'Estañón reabierto.';
             }
+
+            $saldo = $actual->disponible();
+            $tipo = $saldo > 0.001 ? ($request->input('saldo_tipo') ?: 'faltante') : null;
+            $actual->update(['estado' => 'finalizado', 'fecha_finalizado' => now(), 'saldo_tipo' => $tipo]);
+
+            return $tipo
+                ? 'Estañón finalizado con saldo ' . $tipo . ' de ' . $this->numero($saldo) . ' gal.'
+                : 'Estañón finalizado sin saldo.';
         });
-        return back()->with('ok', 'Estado actualizado.');
+
+        return back()->with('ok', $mensaje);
     }
 
     /** Informe PDF del historial filtrado (mPDF). */

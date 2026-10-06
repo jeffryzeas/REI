@@ -116,9 +116,10 @@ class PinturaController extends Controller
 
     public function destroy(Pintura $pintura)
     {
-        abort_unless(auth()->user()->esAdmin(), 403, 'Solo el administrador puede eliminar.');
-        $pintura->delete();
-        return redirect()->route('pinturas.index')->with('ok', 'Pintura eliminada.');
+        // Una pintura registrada es permanente: no se elimina ni se finaliza.
+        // Los errores se corrigen editando sus entradas o gastos en el historial.
+        return redirect()->route('pinturas.show', $pintura)
+            ->with('error', 'Una pintura registrada no se puede eliminar. Si hubo un error, corrija sus entradas o gastos en el Historial.');
     }
 
     public function agregarEntrada(Request $request, Pintura $pintura)

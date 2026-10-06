@@ -47,6 +47,7 @@ class User extends Authenticatable
         'clientes'     => 'Clientes',
         'proveedores'  => 'Proveedores',
         'personal'     => 'Personal',
+        'firmas'       => 'Configuración de firmas',
         'transporte'   => 'Transporte',
         'solventes'    => 'Inventario · Solventes',
         'pinturas'     => 'Inventario · Pintura',

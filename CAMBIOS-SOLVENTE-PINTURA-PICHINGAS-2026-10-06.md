@@ -50,3 +50,10 @@
 php artisan migrate
 ```
 (agrega la columna `saldo_tipo` a `solventes`; no borra datos)
+
+## Permiso propio para Configuración de firmas
+- Se agregó el módulo **"Configuración de firmas"** a la lista de módulos permitidos de cada usuario.
+- Antes dependía del permiso de **Personal**; ahora son independientes.
+- Los usuarios que tenían "Personal" ya NO ven Configuración de firmas hasta que el admin les marque el nuevo permiso
+  (Usuarios → Editar → Módulos permitidos). El admin siempre tiene acceso.
+- No requiere migración.

@@ -136,7 +136,7 @@
         ['label'=>'Clientes',           'icon'=>'users',            'url'=>route('clientes.index'),     'active'=>request()->routeIs('clientes.*'),   'perm'=>'clientes'],
         ['label'=>'Proveedores',        'icon'=>'handshake',        'url'=>route('proveedores.index'),  'active'=>request()->routeIs('proveedores.*'),'perm'=>'proveedores'],
         ['label'=>'Personal',           'icon'=>'id-card',          'url'=>route('personal.index'),     'active'=>request()->routeIs('personal.*'),   'perm'=>'personal'],
-        ['label'=>'Config. Firmas',     'icon'=>'pen-tool',         'url'=>route('firmas.index'),       'active'=>request()->routeIs('firmas.*'),     'perm'=>'personal'],
+        ['label'=>'Config. Firmas',     'icon'=>'pen-tool',         'url'=>route('firmas.index'),       'active'=>request()->routeIs('firmas.*'),     'perm'=>'firmas'],
         ['label'=>'Transporte',         'icon'=>'truck',            'url'=>route('transportes.index'),  'active'=>request()->routeIs('transportes.*'),'perm'=>'transporte'],
         ['label'=>'Solventes',          'icon'=>'fuel',             'url'=>route('solventes.index'),    'active'=>request()->routeIs('solventes.*'),  'perm'=>'solventes'],
         ['label'=>'Pintura',            'icon'=>'paint-bucket',     'url'=>route('pinturas.index'),     'active'=>request()->routeIs('pinturas.*'),   'perm'=>'pinturas'],

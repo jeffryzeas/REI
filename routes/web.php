@@ -137,8 +137,8 @@ Route::middleware('auth')->group(function () {
     Route::resource('clientes', ClienteController::class)->middleware(CheckModule::class . ':clientes');
     Route::resource('proveedores', ProveedorController::class)->parameters(['proveedores' => 'proveedor'])->middleware(CheckModule::class . ':proveedores');
     Route::resource('personal', PersonalController::class)->parameters(['personal' => 'persona'])->middleware(CheckModule::class . ':personal');
-    Route::get('configuracion-firmas', [FirmaConfiguracionController::class, 'index'])->name('firmas.index')->middleware(CheckModule::class . ':personal');
-    Route::put('configuracion-firmas', [FirmaConfiguracionController::class, 'update'])->name('firmas.update')->middleware(CheckModule::class . ':personal');
+    Route::get('configuracion-firmas', [FirmaConfiguracionController::class, 'index'])->name('firmas.index')->middleware(CheckModule::class . ':firmas');
+    Route::put('configuracion-firmas', [FirmaConfiguracionController::class, 'update'])->name('firmas.update')->middleware(CheckModule::class . ':firmas');
     Route::resource('transportes', TransporteController::class)->middleware(CheckModule::class . ':transporte');
 
     // Inventario · Solventes
